@@ -215,12 +215,19 @@ import { Auth, errMsg } from '../../core/auth';
         max-width: 320px;
         margin-bottom: 0.8rem;
       }
+      :host {
+        display: block;
+        min-width: 0;
+      }
       .mx-card {
         padding: 0;
         overflow: hidden;
+        min-width: 0;
+        max-width: 100%;
         border-radius: 18px;
       }
       .mx-wrap {
+        position: relative;
         overflow-x: auto;
         -webkit-overflow-scrolling: touch;
       }
