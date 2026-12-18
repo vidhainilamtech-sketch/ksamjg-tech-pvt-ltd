@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /attendance
+Disallow: /employees
+Disallow: /salary
+Disallow: /reports
+Disallow: /profile
+Sitemap: https://ksamjg.vidhainilam.com/sitemap.xml

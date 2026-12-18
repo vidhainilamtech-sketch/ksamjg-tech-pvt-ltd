@@ -1,0 +1,345 @@
+.head {
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+.legend {
+  font-size: 0.85rem;
+}
+.reg-wrap {
+  overflow: auto;
+  max-height: 68vh;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+.reg {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.reg th,
+.reg td {
+  border-bottom: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  padding: 0;
+  text-align: center;
+}
+.reg thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--soft);
+  color: var(--text2);
+  font-size: 0.75rem;
+  padding: 0.45rem 0.3rem;
+}
+.reg th.sortable {
+  cursor: pointer;
+}
+.reg th.sortable:hover {
+  color: var(--brand);
+}
+.reg .name {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--card);
+  text-align: left;
+  padding: 0.45rem 0.8rem;
+  min-width: 180px;
+  border-right: 2px solid var(--line);
+}
+.reg thead .name {
+  z-index: 3;
+  background: var(--soft);
+}
+.reg td.name small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+.reg .tot {
+  padding: 0.45rem 0.6rem;
+  color: var(--muted);
+}
+.reg th.day {
+  min-width: 40px;
+  line-height: 1.1;
+}
+.reg th.day b {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--text);
+}
+.reg th.day small {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+}
+.reg th.sun small {
+  color: #dc2626;
+}
+.reg .today {
+  background: #eef2ff !important;
+}
+.reg tr.inactive td.name b {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.cell button {
+  width: 100%;
+  height: 40px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+  display: grid;
+  place-items: center;
+  transition: background 0.15s;
+}
+.cell button:hover:not(:disabled) {
+  background: #f0fdf4;
+}
+.cell button:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: -2px;
+}
+.cell.future button,
+.cell button:disabled {
+  cursor: not-allowed;
+  opacity: 0.35;
+}
+.tick {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #16a34a;
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.8rem;
+  box-shadow: 0 2px 6px -2px #16a34a;
+  animation: pop 0.25s ease-out;
+}
+.legend .tick {
+  width: 18px;
+  height: 18px;
+  font-size: 0.65rem;
+  animation: none;
+}
+.dash {
+  color: #94a3b8;
+  font-weight: 700;
+}
+@keyframes pop {
+  from {
+    transform: scale(0.4);
+  }
+}
+.empty {
+  padding: 2rem !important;
+  color: var(--muted);
+}
+.who-line {
+  margin: 0;
+}
+.st-filter {
+  margin-bottom: 0.3rem;
+}
+select[size] {
+  padding: 0.2rem;
+}
+.ro {
+  background: var(--soft);
+  color: var(--text);
+  font-weight: 600;
+  cursor: default;
+}
+.row .grow {
+  flex: 1;
+}
+.tick.ds {
+  background: #0d9488;
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 4px #f59e0b;
+}
+.total {
+  padding: 0.55rem 0.8rem;
+  border-radius: 8px;
+  background: #ecfdf5;
+  color: #065f46;
+  font-size: 0.9rem;
+}
+
+/* Tight register: name column only as wide as needed, long names wrap */
+.reg-wrap {
+  width: fit-content;
+  max-width: 100%;
+  box-shadow: var(--shadow);
+}
+.reg .name {
+  min-width: 0;
+  width: 1%;
+  white-space: nowrap;
+  line-height: 1.25;
+} /* name always on one line */
+.reg td.name b {
+  display: block;
+}
+.reg th.name {
+  white-space: nowrap;
+}
+.reg .tot {
+  width: 1%;
+}
+.reg th.day {
+  min-width: 38px;
+  width: 38px;
+}
+.reg .today {
+  background: var(--brand-50) !important;
+}
+.cell button:hover:not(:disabled) {
+  background: var(--soft);
+}
+@media (max-width: 640px) {
+  .reg {
+    font-size: 0.8rem;
+  }
+  .reg .name {
+    padding: 0.35rem 0.5rem;
+  }
+  .reg td.name small {
+    font-size: 0.66rem;
+  }
+  .reg .tot.code {
+    display: none;
+  }
+  .reg .tot {
+    padding: 0.35rem 0.35rem;
+  }
+  .reg th.day {
+    min-width: 34px;
+    width: 34px;
+    padding: 0.35rem 0.1rem;
+  }
+  .cell button {
+    height: 36px;
+  }
+  .tick {
+    width: 22px;
+    height: 22px;
+  }
+  .reg-wrap {
+    max-height: 62vh;
+  }
+  .legend {
+    width: 100%;
+  }
+}
+
+/* Mark-present popup: two compact tap tiles (Present / Half day) */
+.pr-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+.present-box {
+  position: relative;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  gap: 0.6rem;
+  cursor: pointer;
+  padding: 0.55rem 0.7rem;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+.present-box input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+.present-box .pb {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  border: 2px solid #cbd5e1;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  color: transparent;
+  background: var(--card);
+  transition: all 0.15s;
+}
+.present-box .pt {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  min-width: 0;
+}
+.present-box .pt b {
+  font-size: 0.9rem;
+  color: var(--text);
+}
+.present-box .pt small {
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+.present-box.on {
+  border-color: #10b981;
+  background: #ecfdf5;
+}
+.present-box.on .pb {
+  background: linear-gradient(135deg, #10b981, #059669);
+  border-color: #059669;
+  color: #fff;
+  transform: scale(1.05);
+}
+.present-box.hd.on {
+  border-color: #f59e0b;
+  background: #fffbeb;
+}
+.present-box.hd.on .pb {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  border-color: #d97706;
+}
+.present-box.off {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.present-box input:focus-visible + .pb {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+.row.two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+.row.two > label {
+  min-width: 0;
+}
+.opt {
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+.tick.hd {
+  background: linear-gradient(135deg, #f59e0b, #d97706) !important;
+}
+html[data-theme='dark'] .present-box.on {
+  background: #064e3b55;
+}
+html[data-theme='dark'] .present-box.hd.on {
+  background: #78350f55;
+}

@@ -1,0 +1,298 @@
+<header class="nav" [class.solid]="scrolled() || menu()">
+  <a class="logo" (click)="go('top')" aria-label="KSAMJG Technologies home">
+    <span class="mini-bfly" aria-hidden="true"><i class="l"></i><i class="r"></i></span>
+    <span>KSAMJG <small>TECHNOLOGIES PRIVATE LIMITED</small></span>
+  </a>
+  <button
+    class="burger"
+    (click)="menu.set(!menu())"
+    aria-label="Toggle menu"
+    [attr.aria-expanded]="menu()"
+  >
+    ☰
+  </button>
+  <nav [class.open]="menu()" aria-label="Main">
+    <a (click)="go('about')">About</a>
+    <a (click)="go('services')">Services</a>
+    <a (click)="go('industries')">Industries</a>
+    <a (click)="go('why')">Why Us</a>
+    <a (click)="go('contact')">Contact</a>
+    <a
+      class="user-btn"
+      [routerLink]="auth.loggedIn() ? '/dashboard' : '/login'"
+      [attr.aria-label]="auth.loggedIn() ? 'Open dashboard' : 'Login'"
+      [title]="auth.loggedIn() ? 'Dashboard' : 'Login'"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 21a8 8 0 0116 0" />
+      </svg>
+    </a>
+  </nav>
+</header>
+
+<main id="top">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="grid-bg" aria-hidden="true"></div>
+    <!-- Butterfly logo flying across the hero -->
+    <div class="flyer" aria-hidden="true">
+      <span class="bfly"><i class="l"></i><i class="r"></i></span>
+    </div>
+
+    <div class="hero-inner">
+      <div class="hero-text">
+        <p class="eyebrow" reveal>KSAMJG TECHNOLOGIES PRIVATE LIMITED</p>
+        <h1 reveal="100">Engineering the <span class="grad">Digital Future</span></h1>
+        <p class="lead" reveal="200">
+          KSAMJG Technologies delivers integrated IT and digital systems engineering, driving
+          transformation across critical sectors. From CCTV and AFC to advanced networking, we
+          engineer high-performance environments tailored for your success.
+        </p>
+        <div class="btns" reveal="300">
+          <a class="btn-p" (click)="go('contact')">Get Started <span>→</span></a>
+          <a class="btn-o" (click)="go('services')">Our Portfolio</a>
+        </div>
+        <ul class="hero-tags" reveal="400">
+          @for (e of expertise; track e.k; let i = $index) {
+            <li><span class="dot d{{ i }}"></span>{{ e.t }}</li>
+          }
+        </ul>
+      </div>
+      <div class="hero-media" reveal="200">
+        <img
+          src="images/control-room.jpg"
+          alt="KSAMJG network operations and control room with server racks and monitoring screens"
+          width="676"
+          height="710"
+          fetchpriority="high"
+        />
+        <div class="glass g1">
+          <span class="ic c2"
+            ><svg viewBox="0 0 24 24"><path [attr.d]="icon['net']" /></svg
+          ></span>
+          <div><b>24/7</b><small>Monitoring & Support</small></div>
+        </div>
+        <div class="glass g2">
+          <span class="ic c0"
+            ><svg viewBox="0 0 24 24"><path [attr.d]="icon['cctv']" /></svg
+          ></span>
+          <div><b>CCTV · AFC · PIDS</b><small>Integrated systems</small></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DIGITAL SYSTEMS ENGINEERING -->
+  <section id="dse" class="sec">
+    <div class="wrap split">
+      <div class="media-card" reveal>
+        <img
+          src="images/network.jpg"
+          alt="Network mesh of connected nodes representing digital systems engineering"
+          loading="lazy"
+          width="1351"
+          height="863"
+        />
+      </div>
+      <div reveal="150">
+        <p class="eyebrow">Digital Systems Engineering</p>
+        <h2>
+          Powering Critical Infrastructure with <span class="grad">Intelligent IT Solutions</span>
+        </h2>
+        <p>
+          Specializing in CCTV, Automated Fare Collection (AFC), PIDS, and enterprise-grade
+          networking. KSAMJG Technologies delivers high-performance digital ecosystems engineered
+          for modern transit and urban landscapes.
+        </p>
+        <h3 class="mini-h">Our Expertise</h3>
+        <ul class="exp">
+          @for (e of expertise; track e.k; let i = $index) {
+            <li [reveal]="i * 80">
+              <span class="ic c{{ i }}"
+                ><svg viewBox="0 0 24 24"><path [attr.d]="icon[e.k]" /></svg></span
+              >{{ e.t }}
+            </li>
+          }
+        </ul>
+        <a class="btn-p" (click)="go('services')">View Services <span>→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEGACY -->
+  <section id="about" class="sec alt">
+    <div class="wrap split rev">
+      <div reveal>
+        <p class="eyebrow">About Us</p>
+        <h2>Our Legacy of <span class="grad">Digital Systems Engineering</span></h2>
+        <p>
+          KSAMJG Technologies stands at the forefront of digital systems engineering, specializing
+          in the seamless integration of automated fare collection (AFC), high-capacity telecom
+          networks, and robust enterprise IT ecosystems. Our holistic approach ensures every layer
+          of your infrastructure works in perfect harmony, driving efficiency and innovation across
+          modern urban landscapes.
+        </p>
+        <a class="btn-o" (click)="go('services')">Learn More</a>
+      </div>
+      <div class="media-card tall" reveal="150">
+        <img
+          src="images/server-racks.jpg"
+          alt="Row of enterprise server racks in a clean data centre"
+          loading="lazy"
+          width="676"
+          height="656"
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- PILLARS -->
+  <section id="services" class="sec">
+    <div class="wrap">
+      <div class="center" reveal>
+        <p class="eyebrow">What We Do</p>
+        <h2>Core Service <span class="grad">Pillars</span></h2>
+      </div>
+      <div class="cards3">
+        @for (p of pillars; track p.t; let i = $index) {
+          <article class="pillar" [reveal]="i * 120">
+            <div class="pimg"><img [src]="p.img" [alt]="p.t" loading="lazy" /></div>
+            <div class="pbody">
+              <span class="ic c{{ i }}"
+                ><svg viewBox="0 0 24 24"><path [attr.d]="icon[p.k]" /></svg
+              ></span>
+              <h3>{{ p.t }}</h3>
+              <p>{{ p.d }}</p>
+              <a class="link" (click)="go('capabilities')">Service Details →</a>
+            </div>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- CAPABILITIES -->
+  <section id="capabilities" class="sec alt">
+    <div class="wrap">
+      <div class="bento">
+        @for (c of capabilities; track c.t; let i = $index) {
+          <article class="cap" [class.wide]="c.wide" [reveal]="i * 100">
+            <span class="ic c{{ i }}"
+              ><svg viewBox="0 0 24 24"><path [attr.d]="icon[c.k]" /></svg
+            ></span>
+            <h3>{{ c.t }}</h3>
+            <p>{{ c.d }}</p>
+          </article>
+        }
+        <article class="cap support" reveal="400">
+          <div>
+            <span class="ic c3"
+              ><svg viewBox="0 0 24 24"><path [attr.d]="icon['support']" /></svg
+            ></span>
+            <h3>Proactive Maintenance & Support</h3>
+            <p>
+              Ensuring infrastructure uptime with dedicated 24/7 technical oversight. Our proactive
+              support model combines real-time monitoring with rapid response protocols to keep your
+              CCTV, AFC, and networking systems performing at peak capacity without interruption.
+            </p>
+          </div>
+          <a class="btn-p" href="mailto:sales@ksamjg.com?subject=Support%20Enquiry"
+            >Secure Support <span>→</span></a
+          >
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- INDUSTRIES -->
+  <section id="industries" class="sec">
+    <div class="wrap">
+      <div class="center narrow" reveal>
+        <p class="eyebrow">Industries Served</p>
+        <h2>Mission-Critical <span class="grad">Sectors</span></h2>
+        <p>
+          Providing specialized digital engineering solutions across mission-critical sectors
+          including high-capacity transit and global enterprise systems.
+        </p>
+      </div>
+      <div class="cards4">
+        @for (n of industries; track n.t; let i = $index) {
+          <article class="ind" [reveal]="i * 100">
+            <span class="ic big c{{ i }}"
+              ><svg viewBox="0 0 24 24"><path [attr.d]="icon[n.k]" /></svg
+            ></span>
+            <h3>{{ n.t }}</h3>
+            <p>{{ n.d }}</p>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY -->
+  <section id="why" class="sec alt">
+    <div class="wrap">
+      <div class="center" reveal>
+        <p class="eyebrow">Our Promise</p>
+        <h2>Why Partner <span class="grad">With Us</span></h2>
+      </div>
+      <div class="cards3">
+        @for (w of why; track w.t; let i = $index) {
+          <article class="why" [reveal]="i * 120">
+            <span class="num">0{{ i + 1 }}</span>
+            <span class="ic c{{ i }}"
+              ><svg viewBox="0 0 24 24"><path [attr.d]="icon[w.k]" /></svg
+            ></span>
+            <h3>{{ w.t }}</h3>
+            <p>{{ w.d }}</p>
+          </article>
+        }
+      </div>
+      <div class="center" reveal>
+        <a class="btn-p" (click)="go('industries')">View Case Studies <span>→</span></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="contact" class="foot">
+  <div class="wrap fgrid">
+    <div itemscope itemtype="https://schema.org/Organization">
+      <div class="logo">
+        <img src="logo.png" alt="KSAMJG Technologies logo" width="48" height="48" /><span
+          itemprop="name"
+          >KSAMJG TECHNOLOGIES PRIVATE LIMITED</span
+        >
+      </div>
+      <p class="muted">CIN: U62010TZ2026PTC038429</p>
+      <address itemprop="address">
+        D.No.10/3/99, C1, Siva Sakthi Nagar,<br />Tadicombu, Dindigul – 624709, Tamil Nadu.
+      </address>
+    </div>
+    <div>
+      <h4>Core Expertise</h4>
+      <ul>
+        <li>CCTV & Surveillance</li>
+        <li>Automated Fare Collection (AFC)</li>
+        <li>Passenger Information Display (PIDS)</li>
+        <li>Software Engineering</li>
+      </ul>
+    </div>
+    <div>
+      <h4>Contact</h4>
+      <ul>
+        <li><a href="mailto:sales@ksamjg.com">sales&#64;ksamjg.com</a></li>
+        <li><a href="mailto:ksamjg91@gmail.com">ksamjg91&#64;gmail.com</a></li>
+        <li><a routerLink="/login">Login</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap copy">
+    <span>© {{ year }} KSAMJG TECHNOLOGIES PRIVATE LIMITED. All rights reserved.</span>
+    <a class="dev-credit" href="https://vidhainilam.com" target="_blank" rel="noopener"
+      >Website designed &amp; developed by
+      <img src="vidhainilam-logo.svg" alt="VidhaiNilam" width="103" height="22"
+    /></a>
+  </div>
+</footer>

@@ -1,0 +1,173 @@
+import { Component, computed, inject, signal } from '@angular/core';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { filter, map } from 'rxjs';
+import { Auth } from '../core/auth';
+import { Perm } from '../core/api';
+
+interface NavItem {
+  path: string;
+  label: string;
+  icon: string;
+  perms: Perm[];
+  short?: string;
+  self?: boolean;
+  staffOnly?: boolean;
+}
+
+/** perms: any of them grants the page. self: also open to field-staff logins linked to an employee.
+ *  staffOnly: only for field-staff logins (who cannot use the full page). */
+const NAV: NavItem[] = [
+  { path: '/dashboard', short: 'Home', label: 'Dashboard', icon: '▦', perms: [] },
+  { path: '/attendance', label: 'Attendance', icon: '✓', perms: ['attendance'] },
+  {
+    path: '/my-attendance',
+    short: 'My Days',
+    label: 'My Attendance',
+    icon: '✓',
+    perms: [],
+    staffOnly: true,
+  },
+  { path: '/work-done', short: 'Work', label: 'Work Done', icon: '✎', perms: ['worklog'] },
+  {
+    path: '/details',
+    label: 'Masters',
+    icon: '☰',
+    perms: ['stations', 'shifts', 'employees', 'users', 'roles'],
+  },
+  { path: '/salary', label: 'Payroll', icon: '₹', perms: ['salary'] },
+  { path: '/reports', label: 'Reports', icon: '▤', perms: ['reports', 'worklog'] },
+  { path: '/profile', short: 'Account', label: 'My Account', icon: '◉', perms: [] },
+];
+
+@Component({
+  selector: 'app-shell',
+  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  template: ` <div class="shell" [class.open]="menu()" [class.ro]="auth.readOnly()">
+    <aside>
+      <div class="brand">
+        <img src="logo.png" alt="" /><span>KSAMJG <small>TECHNOLOGIES PRIVATE LIMITED</small></span>
+      </div>
+      <nav>
+        @for (n of nav(); track n.path) {
+          <a [routerLink]="n.path" routerLinkActive="active" (click)="menu.set(false)"
+            ><span class="ic">{{ n.icon }}</span
+            >{{ n.label }}</a
+          >
+        }
+        <a class="m-only" (click)="auth.logout()"><span class="ic">⎋</span>Logout</a>
+      </nav>
+      <div class="theme-sw in-menu" role="group" aria-label="Theme">
+        @for (t of themes; track t.k) {
+          <button
+            type="button"
+            [class.on]="theme() === t.k"
+            (click)="setTheme(t.k)"
+            [title]="t.l + ' theme'"
+            [attr.aria-label]="t.l + ' theme'"
+          >
+            {{ t.i }}
+          </button>
+        }
+      </div>
+      <a class="by" href="https://vidhainilam.com" target="_blank" rel="noopener"
+        >Website designed &amp; developed by
+        <img src="vidhainilam-logo.svg" alt="VidhaiNilam" width="120" height="26"
+      /></a>
+    </aside>
+    <div class="backdrop" (click)="menu.set(false)"></div>
+    <main>
+      <header>
+        <button class="icon-btn burger" (click)="menu.set(!menu())" aria-label="Menu">☰</button>
+        <img class="m-logo" src="logo.png" alt="KSAMJG" />
+        <span class="title">{{ title() }}</span>
+        <span class="grow"></span>
+        <div class="theme-sw" role="group" aria-label="Theme">
+          @for (t of themes; track t.k) {
+            <button
+              type="button"
+              [class.on]="theme() === t.k"
+              (click)="setTheme(t.k)"
+              [title]="t.l + ' theme'"
+              [attr.aria-label]="t.l + ' theme'"
+            >
+              {{ t.i }}
+            </button>
+          }
+        </div>
+        <div class="who">
+          <span
+            ><b>{{ auth.user()?.full_name }}</b
+            ><small>{{ auth.user()?.role_name }}</small></span
+          >
+          <a class="avatar" routerLink="/profile" [title]="auth.user()?.full_name">{{
+            initials()
+          }}</a>
+        </div>
+        <button
+          class="icon-btn m-out i-out"
+          (click)="auth.logout()"
+          aria-label="Logout"
+          title="Logout"
+        ></button>
+        <button class="btn i-out sm logout" (click)="auth.logout()">Logout</button>
+      </header>
+      <section class="content"><router-outlet /></section>
+      <nav class="tabbar">
+        @for (n of tabs(); track n.path) {
+          <a [routerLink]="n.path" routerLinkActive="active"
+            ><span class="ic">{{ n.icon }}</span
+            >{{ n.short || n.label }}</a
+          >
+        }
+        <a (click)="menu.set(true)"><span class="ic">☰</span>More</a>
+      </nav>
+    </main>
+  </div>`,
+})
+export class Shell {
+  auth = inject(Auth);
+  menu = signal(false);
+  themes = [
+    { k: 'light', l: 'Light', i: '☀' },
+    { k: 'white', l: 'White', i: '◻' },
+    { k: 'dark', l: 'Dark', i: '☾' },
+  ];
+  theme = signal(localStorage.getItem('ksamjg_theme') || 'light');
+  setTheme(t: string) {
+    this.theme.set(t);
+    localStorage.setItem('ksamjg_theme', t);
+    document.documentElement.dataset['theme'] = t;
+  }
+  nav = computed(() => {
+    const u = this.auth.user();
+    const staff = !!u?.employee_id;
+    return NAV.filter((n) =>
+      n.staffOnly
+        ? staff && !this.auth.can('attendance')
+        : !n.perms.length || this.auth.can(...n.perms) || (n.self && staff),
+    );
+  });
+  /** Bottom tab bar on phones: first 4 allowed pages (+ "More" opens the drawer). */
+  tabs = computed(() =>
+    this.nav()
+      .filter((n) => n.path !== '/profile')
+      .slice(0, 4),
+  );
+  private url = toSignal(
+    inject(Router).events.pipe(
+      filter((e) => e instanceof NavigationEnd),
+      map((e) => (e as NavigationEnd).urlAfterRedirects),
+    ),
+    { initialValue: location.pathname },
+  );
+  title = computed(() => NAV.find((n) => this.url().startsWith(n.path))?.label ?? '');
+  initials = computed(() =>
+    (this.auth.user()?.full_name ?? '?')
+      .split(/\s+/)
+      .map((w) => w[0])
+      .slice(0, 2)
+      .join('')
+      .toUpperCase(),
+  );
+}

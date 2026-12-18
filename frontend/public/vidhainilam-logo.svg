@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 64" width="300" height="64" role="img" aria-label="VidhaiNilam">
+  <!-- Official VidhaiNilam mark (from vidhainilam website/public/images/brand/logo-mark.svg) + wordmark -->
+  <defs>
+    <linearGradient id="vnLeafA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3FA37A"/><stop offset="1" stop-color="#1F6F54"/></linearGradient>
+    <linearGradient id="vnLeafB" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7CC7A0"/><stop offset="1" stop-color="#2E8A64"/></linearGradient>
+    <mask id="vnMoon"><rect width="64" height="64" fill="#fff"/><circle cx="54.5" cy="8.5" r="6.2" fill="#000"/></mask>
+  </defs>
+  <circle cx="50" cy="12" r="7.2" fill="#F2A541" mask="url(#vnMoon)"/>
+  <path d="M32 50 C32 43 32 36 32 30" fill="none" stroke="#1F6F54" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M32 40 C19 40 10 31 9 17 C23 17 32 26 32 40 Z" fill="url(#vnLeafA)"/>
+  <path d="M32 33 C33 23 40 17 51 17 C50 28 43 33 32 33 Z" fill="url(#vnLeafB)"/>
+  <path d="M8 55 C18 48 46 48 56 55" fill="none" stroke="#C8663F" stroke-width="4.2" stroke-linecap="round"/>
+  <text x="74" y="43" font-family="'Plus Jakarta Sans', Inter, 'Segoe UI', Arial, sans-serif" font-size="33" font-weight="800" letter-spacing="-0.5"><tspan fill="#1F6F54">Vidhai</tspan><tspan fill="#C8663F">Nilam</tspan></text>
+</svg>

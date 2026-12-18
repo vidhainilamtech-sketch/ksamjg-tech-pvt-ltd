@@ -1,0 +1,22 @@
+# dependencies / builds
+node_modules/
+frontend/dist/
+frontend/.angular/
+backend/.venv/
+__pycache__/
+*.pyc
+
+# data & secrets — NEVER commit
+*.db
+*.db-journal
+backend/uploads/
+.env
+*.env
+notes.txt
+TEMP-LOGINS*.csv
+*.csv
+
+# tooling
+frontend/test-results/
+frontend/playwright-report/
+.vscode/
