@@ -149,3 +149,13 @@ DNS: `A` record `ksamjg` → server IP (Hostinger DNS for vidhainilam.com).
 - Mobile first: popups are bottom sheets ≤ 640px, dropdowns use `app-pick`, tables become cards.
 - Windows: don't round-trip source files through PowerShell `Get-Content/Set-Content` (breaks ₹ and emoji).
 - Keep every new popup using the shared `.modal` + `.m-x` close button styles in `styles.scss`.
+
+## Database: PostgreSQL (since 19 Dec 2026)
+- Live and local run on PostgreSQL via the pure-Python driver `pg8000`:
+  `DATABASE_URL=postgresql+pg8000://ksamjg:<password>@127.0.0.1:5432/ksamjg` in `backend/.env` (never committed; `start.bat` loads it).
+  Without `DATABASE_URL` the app falls back to SQLite (`backend/ksamjg.db`).
+- New tables are created by `create_all` at start-up. `upgrade_schema()` only runs its old SQLite steps on SQLite – write future changes so they work on PostgreSQL.
+- Tools (run from `backend/`): `python -m tools.sqlite_to_pg` (one-time copy SQLite → PostgreSQL, compares row counts),
+  `python -m tools.import_attendance marks.json [--apply]` (Excel marks), `python -m tools.recalc_month <from> <to> [--apply]` (re-price days at current rates).
+- E2E on PostgreSQL: `E2E_PG_URL=postgresql+pg8000://…/ksamjg_e2e npm run e2e` (a throwaway database, filled from a copy of the local data).
+- Server layout and deploy steps: `deploy/README.md`.

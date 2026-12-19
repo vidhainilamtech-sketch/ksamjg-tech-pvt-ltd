@@ -4,10 +4,12 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from .database import Base, engine, upgrade_schema
-from .routers import users, masters, employees, attendance, salary, reports, worklog, me, extra
+from sqlalchemy import inspect
+from .routers import users, masters, employees, attendance, salary, reports, worklog, me, extra, backup, pages
 
+_existed = set(inspect(engine).get_table_names())
 Base.metadata.create_all(bind=engine)
-upgrade_schema()
+upgrade_schema(_existed)
 
 # API docs are hidden on the live server (set ENABLE_DOCS=1 to see /docs locally).
 _docs = os.getenv("ENABLE_DOCS", "1" if not os.getenv("SECRET_KEY") else "0") == "1"
@@ -28,7 +30,7 @@ origins = os.getenv("CORS_ORIGINS", "http://localhost:4200,http://127.0.0.1:4200
 app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=True,
                    allow_methods=["*"], allow_headers=["*"])
 
-for r in (users.router, masters.router, employees.router, attendance.router, salary.router, reports.router, worklog.router, me.router, extra.router):
+for r in (users.router, masters.router, employees.router, attendance.router, salary.router, reports.router, worklog.router, me.router, extra.router, backup.router, pages.router):
     app.include_router(r)
 
 

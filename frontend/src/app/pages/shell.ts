@@ -4,6 +4,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map } from 'rxjs';
 import { Auth } from '../core/auth';
 import { EnquiryAlerts } from '../core/alerts';
+import { Backups } from '../core/backup';
 import { Perm } from '../core/api';
 
 interface NavItem {
@@ -49,6 +50,7 @@ const NAV: NavItem[] = [
   },
   { path: '/salary', label: 'Payroll', icon: '₹', emoji: '💰', perms: ['salary'] },
   { path: '/reports', label: 'Reports', icon: '▤', emoji: '📊', perms: ['reports', 'worklog'] },
+  { path: '/backup', label: 'Backup', icon: '⛁', emoji: '💾', perms: ['backup'] },
   { path: '/profile', short: 'Account', label: 'My Account', icon: '◉', emoji: '👤', perms: [] },
 ];
 
@@ -196,6 +198,8 @@ export class Shell {
   auth = inject(Auth);
   alerts = inject(EnquiryAlerts);
   private _a = this.alerts.start();
+  /** Daily automatic database backup (if the user switched it on, on this device). */
+  private _b = inject(Backups).start();
   menu = signal(false);
   /** Phone "More" bottom sheet (no side menu on phones). */
   more = signal(false);

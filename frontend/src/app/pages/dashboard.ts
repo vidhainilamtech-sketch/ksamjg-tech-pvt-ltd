@@ -6,6 +6,7 @@ import { FormsModule } from '@angular/forms';
 import { Api } from '../core/api';
 import { Auth } from '../core/auth';
 import { EnquiryAlerts } from '../core/alerts';
+import { Backups } from '../core/backup';
 
 const PALETTE = [
   '#6366f1',
@@ -735,6 +736,20 @@ interface Dash {
           <a class="btn sm eb-go" routerLink="/details/enquiries">View all →</a>
         </div>
       }
+      @if (bk.due()) {
+        <div class="bk-bar" role="status">
+          <span class="bk-b-ic" aria-hidden="true">💾</span>
+          <div class="eb-tx">
+            <b>Today’s backup is not taken yet</b>
+            <small>{{
+              bk.needsAllow() ? 'Tap once to save it to your backup folder.' : 'One tap saves it.'
+            }}</small>
+          </div>
+          <button type="button" class="btn sm" (click)="bk.saveToday()" [disabled]="bk.busy()">
+            {{ bk.busy() ? '⏳' : '⬇️ Save now' }}
+          </button>
+        </div>
+      }
       @if (actions().length) {
         <div class="quick">
           @for (a of actions(); track a.link; let i = $index) {
@@ -1020,6 +1035,7 @@ export class Dashboard {
   private api = inject(Api);
   alerts = inject(EnquiryAlerts);
   auth = inject(Auth);
+  bk = inject(Backups);
   d = signal<Dash | null>(null);
   palette = PALETTE;
   greeting = ((h) => (h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'))(

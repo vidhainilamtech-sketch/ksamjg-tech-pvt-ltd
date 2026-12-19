@@ -2424,3 +2424,35 @@ html[data-theme='dark'] .app-foot .v1 {
     animation: none;
   }
 }
+
+/* Dashboard: daily backup reminder */
+.bk-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.65rem 0.9rem;
+  margin-bottom: 1rem;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+  color: #78350f;
+  box-shadow: 0 12px 26px -18px #b45309;
+}
+.bk-bar .bk-b-ic {
+  font-size: 1.5rem;
+  animation: bell-shake 1.6s ease-in-out infinite;
+}
+.bk-bar .eb-tx {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+.bk-bar small {
+  opacity: 0.85;
+}
+.bk-bar .btn {
+  background: #fff;
+  color: #b45309;
+  border: 0;
+  font-weight: 700;
+  white-space: nowrap;
+}

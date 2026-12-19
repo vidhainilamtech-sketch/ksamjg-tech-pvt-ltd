@@ -42,6 +42,7 @@ const PAGES = [
   '/details/users',
   '/details/roles',
   '/details/enquiries',
+  '/backup',
   '/work-done',
   '/salary',
   '/reports',

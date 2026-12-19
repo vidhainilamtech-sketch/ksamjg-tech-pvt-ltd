@@ -482,6 +482,7 @@ export class Roles {
     worklog: '📝',
     users: '👤',
     roles: '🛡',
+    backup: '💾',
   };
   icon(k: string) {
     return this.icons[k] ?? '•';

@@ -6,4 +6,8 @@ Disallow: /employees
 Disallow: /salary
 Disallow: /reports
 Disallow: /profile
+Disallow: /details
+Disallow: /work-done
+Disallow: /my-attendance
+Disallow: /backup
 Sitemap: https://ksamjg.vidhainilam.com/sitemap.xml

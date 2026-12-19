@@ -89,7 +89,7 @@ export const DETAIL_TABS: {
     c2: '#0d9488',
     label: 'Website',
     perm: 'users',
-    desc: 'Contact & social links',
+    desc: 'Contact, Terms & FAQ',
     icon: '🌐',
     bg: '#ccfbf1',
   },

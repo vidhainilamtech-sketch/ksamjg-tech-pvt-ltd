@@ -1170,3 +1170,37 @@ p {
 .soc:hover {
   transform: translateY(-2px) scale(1.06);
 }
+
+/* Footer: company / website-provider note + Terms & FAQ links */
+.legal-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.2rem;
+  margin-top: 1.6rem;
+  padding-top: 1rem;
+  border-top: 1px solid #ffffff14;
+  font-size: 0.78rem;
+  color: #8fa0bd;
+}
+.legal-row .lr-about {
+  margin: 0;
+  flex: 1 1 420px;
+  line-height: 1.5;
+}
+.legal-row a {
+  color: #c3cee0;
+}
+.legal-row .lr-links {
+  display: flex;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+.legal-row .lr-links a {
+  font-weight: 600;
+  text-decoration: none;
+}
+.legal-row .lr-links a:hover {
+  text-decoration: underline;
+}

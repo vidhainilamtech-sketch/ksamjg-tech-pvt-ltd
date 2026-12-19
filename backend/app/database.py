@@ -4,9 +4,11 @@ from sqlalchemy.orm import sessionmaker, DeclarativeBase
 
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./ksamjg.db")
 
+# SQLite (default, local dev) or PostgreSQL, e.g. postgresql+pg8000://ksamjg:<pw>@127.0.0.1:5432/ksamjg
 engine = create_engine(
     DATABASE_URL,
     connect_args={"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {},
+    pool_pre_ping=not DATABASE_URL.startswith("sqlite"),
 )
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 
@@ -23,9 +25,15 @@ def get_db():
         db.close()
 
 
-def upgrade_schema():
-    """Small in-place upgrades for SQLite databases created by older versions (keeps existing data)."""
+def upgrade_schema(existed: set | None = None):
+    """Small in-place upgrades for SQLite databases created by older versions (keeps existing data).
+    `existed`: table names that were there before create_all() added any new tables."""
+    import json
     from sqlalchemy import inspect, text
+    if engine.dialect.name != "sqlite":
+        # PostgreSQL databases are created from the current models (create_all / tools/sqlite_to_pg.py),
+        # so none of the old SQLite upgrade steps below apply. Add future steps portably above this line.
+        return
     insp = inspect(engine)
     tables = set(insp.get_table_names())
 
@@ -33,6 +41,14 @@ def upgrade_schema():
         return {c["name"] for c in insp.get_columns(t)} if t in tables else set()
 
     with engine.begin() as con:
+        # v2.13: database backups – roles that already manage logins (full admin / view-all) get the new
+        # "backup" permission once, when the feature arrives. Admins can untick it later in Roles.
+        if existed is not None and "roles" in existed and "backup_logs" not in existed:
+            for rid, perms in con.execute(text("SELECT id, permissions FROM roles")).all():
+                ps = json.loads(perms or "[]")
+                if "users" in ps and "backup" not in ps:
+                    con.execute(text("UPDATE roles SET permissions = :p WHERE id = :i"),
+                                {"p": json.dumps(ps + ["backup"]), "i": rid})
         # v2.1: double shift pays per-day salary + an extra amount entered when marking (was a 2× multiplier).
         if "shifts" in tables and "extra_pay" not in cols("shifts"):
             con.execute(text("ALTER TABLE shifts ADD COLUMN extra_pay BOOLEAN NOT NULL DEFAULT 0"))

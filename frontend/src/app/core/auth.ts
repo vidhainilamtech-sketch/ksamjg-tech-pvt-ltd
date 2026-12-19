@@ -134,8 +134,9 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 /** 2) Loading: every request in flight shows the butterfly loader. */
 export const loadingInterceptor: HttpInterceptorFn = (req, next) => {
   const loader = inject(Loader);
-  // background checks (enquiry alerts) never block the page
-  if (req.url.endsWith('/enquiries/alerts')) return next(req);
+  // background work never blocks the page: enquiry alerts, and backups (the daily one runs as the
+  // app opens; the Backup page shows its own "Preparing…" state)
+  if (req.url.endsWith('/enquiries/alerts') || req.url.includes('/backup/')) return next(req);
   loader.start();
   return next(req).pipe(finalize(() => loader.stop()));
 };

@@ -1,0 +1,9 @@
+[Unit]
+Description=KSAMJG nightly database backup (.sql, keeps 30 days)
+
+[Service]
+Type=oneshot
+WorkingDirectory=/var/www/ksamjg/backend
+EnvironmentFile=/var/www/ksamjg/backend/.env
+Environment=BACKUP_DIR=/var/www/ksamjg/backups
+ExecStart=/var/www/ksamjg/backend/.venv/bin/python -m app.nightly_backup

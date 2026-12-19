@@ -13,7 +13,8 @@ export type Perm =
   | 'reports'
   | 'worklog'
   | 'users'
-  | 'roles';
+  | 'roles'
+  | 'backup';
 
 export interface Page<T> {
   items: T[];

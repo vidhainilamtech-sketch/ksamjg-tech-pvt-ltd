@@ -15,6 +15,7 @@ PERMISSIONS = {
     "worklog": "View & manage everyone's work done reports",
     "users": "Manage user logins",
     "roles": "Manage roles & permissions",
+    "backup": "Database backup",
 }
 
 
@@ -219,3 +220,22 @@ class SiteSetting(Base):
     __tablename__ = "site_settings"
     key: Mapped[str] = mapped_column(String(40), primary_key=True)
     value: Mapped[str] = mapped_column(String(300), default="")
+
+
+class BackupLog(Base):
+    """Who downloaded a database backup, and when (manual tap or the daily automatic save)."""
+    __tablename__ = "backup_logs"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    kind: Mapped[str] = mapped_column(String(10), default="manual")  # manual | daily
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, index=True)
+    user: Mapped["User"] = relationship()
+
+
+class SitePage(Base):
+    """Editable public pages: Terms & Conditions (text) and FAQ (JSON list of {q, a})."""
+    __tablename__ = "site_pages"
+    slug: Mapped[str] = mapped_column(String(20), primary_key=True)  # terms | faq
+    content: Mapped[str] = mapped_column(Text, default="")
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    updated_by: Mapped[str] = mapped_column(String(120), default="")

@@ -1,6 +1,6 @@
 import { Component, HostListener, OnInit, inject, signal } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Auth, errMsg } from '../core/auth';
 import { Api } from '../core/api';
 import { SOCIAL, SOCIAL_KEYS, SiteInfo, SocialIcon, socialHref } from '../shared/social';
@@ -128,6 +128,7 @@ export class Home implements OnInit {
   }
 
   private meta = inject(Meta);
+  private route = inject(ActivatedRoute);
   scrolled = signal(false);
   menu = signal(false);
   icon = ICON;
@@ -223,6 +224,8 @@ export class Home implements OnInit {
   ];
 
   ngOnInit() {
+    const frag = this.route.snapshot.fragment;
+    if (frag) setTimeout(() => this.go(frag), 400);
     this.api.get<SiteInfo>('/site').subscribe({ next: (r) => this.site.set(r), error: () => {} });
     this.title.setTitle(
       'KSAMJG Technologies | CCTV, AFC, PIDS & Digital Systems Engineering – Dindigul, Tamil Nadu',

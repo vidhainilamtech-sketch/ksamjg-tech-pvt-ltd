@@ -69,3 +69,22 @@ test('attendance: mark Absent shows red ✗, holiday column shows H', async ({ p
   await page.locator('.hol-pop button.danger').click();
   await expect(page.locator('th.day.hol')).toHaveCount(0);
 });
+
+test('backup: view-only login downloads .sql, daily reminder on dashboard', async ({ page }) => {
+  test.setTimeout(120_000);
+  await login(page, ...VIEWER);
+  await page.goto('/backup');
+  const [dl] = await Promise.all([
+    page.waitForEvent('download', { timeout: 30_000 }),
+    page.locator('button', { hasText: 'Download backup' }).click(),
+  ]);
+  expect(dl.suggestedFilename()).toMatch(/^ksamjg-backup-\d{4}-\d{2}-\d{2}-\d{4}\.sql$/);
+  await expect(page.locator('.bk-hist li').first()).toContainText(/Arjun/i, { timeout: 15_000 });
+
+  // daily on + today's not taken on this device → reminder on the dashboard
+  await page.locator('.bk-sw input').check();
+  await page.evaluate(() => localStorage.setItem('ksamjg_bk_last_arjun', '2000-01-01'));
+  await page.goto('/dashboard');
+  await page.reload();
+  await expect(page.locator('.bk-bar')).toBeVisible({ timeout: 15_000 });
+});

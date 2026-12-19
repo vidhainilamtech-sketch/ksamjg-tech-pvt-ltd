@@ -21,3 +21,6 @@ frontend/test-results/
 frontend/playwright-report/
 .vscode/
 frontend/e2e.log
+# database backups (.sql) – never commit, they hold salaries and logins
+backups/
+*.sql

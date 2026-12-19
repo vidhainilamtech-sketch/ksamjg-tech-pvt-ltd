@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en-IN">
   <head>
     <meta charset="utf-8" />
@@ -20,25 +20,12 @@
     <meta name="theme-color" content="#ffffff" />
     <link rel="canonical" href="https://ksamjg.vidhainilam.com/" />
 
-    <!-- Website by VidhaiNilam (designer / developer / hosting) -->
+    <!-- Website by VidhaiNilam (designer / developer / hosting) – structured data further below -->
     <meta
       name="designer"
       content="VidhaiNilam – web designer & developer, https://vidhainilam.com"
     />
     <meta name="generator" content="VidhaiNilam" />
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "WebSite",
-        "name": "KSAMJG Technologies",
-        "url": "https://ksamjg.vidhainilam.com/",
-        "creator": {
-          "@type": "Organization",
-          "name": "VidhaiNilam",
-          "url": "https://vidhainilam.com/"
-        }
-      }
-    </script>
 
     <!-- Google tag (gtag.js): same GA4 property as vidhainilam.com -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-FWDNP2PWY4"></script>
@@ -74,45 +61,103 @@
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "Organization",
-        "name": "KSAMJG Technologies Private Limited",
-        "alternateName": "KSAMJG Technologies",
-        "url": "https://ksamjg.vidhainilam.com/",
-        "logo": "https://ksamjg.vidhainilam.com/logo.png",
-        "slogan": "Engineering the Digital Future",
-        "description": "Integrated IT and digital systems engineering: CCTV & security, Automated Fare Collection (AFC), Passenger Information Display Systems (PIDS), telecom networking and software engineering.",
-        "email": "sales@ksamjg.com",
-        "identifier": {
-          "@type": "PropertyValue",
-          "propertyID": "CIN",
-          "value": "U62010TZ2026PTC038429"
-        },
-        "address": {
-          "@type": "PostalAddress",
-          "streetAddress": "D.No.10/3/99, C1, Siva Sakthi Nagar, Tadicombu",
-          "addressLocality": "Dindigul",
-          "postalCode": "624709",
-          "addressRegion": "Tamil Nadu",
-          "addressCountry": "IN"
-        },
-        "contactPoint": [
+        "@graph": [
           {
-            "@type": "ContactPoint",
-            "contactType": "sales",
+            "@type": "Organization",
+            "name": "KSAMJG Technologies Private Limited",
+            "alternateName": "KSAMJG Technologies",
+            "url": "https://ksamjg.vidhainilam.com/",
+            "logo": "https://ksamjg.vidhainilam.com/logo.png",
+            "slogan": "Engineering the Digital Future",
+            "description": "Integrated IT and digital systems engineering: CCTV & security, Automated Fare Collection (AFC), Passenger Information Display Systems (PIDS), telecom networking and software engineering.",
             "email": "sales@ksamjg.com",
-            "areaServed": "IN"
+            "identifier": {
+              "@type": "PropertyValue",
+              "propertyID": "CIN",
+              "value": "U62010TZ2026PTC038429"
+            },
+            "address": {
+              "@type": "PostalAddress",
+              "streetAddress": "D.No.10/3/99, C1, Siva Sakthi Nagar, Tadicombu",
+              "addressLocality": "Dindigul",
+              "postalCode": "624709",
+              "addressRegion": "Tamil Nadu",
+              "addressCountry": "IN"
+            },
+            "contactPoint": [
+              {
+                "@type": "ContactPoint",
+                "contactType": "sales",
+                "email": "sales@ksamjg.com",
+                "areaServed": "IN"
+              }
+            ],
+            "knowsAbout": [
+              "CCTV & Surveillance",
+              "Automated Fare Collection",
+              "Passenger Information Display Systems",
+              "Telecom Networking",
+              "Software Engineering"
+            ],
+            "@id": "https://ksamjg.vidhainilam.com/#organization",
+            "legalName": "KSAMJG TECHNOLOGIES PRIVATE LIMITED",
+            "foundingDate": "2026",
+            "foundingLocation": "Dindigul, Tamil Nadu, India"
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://vidhainilam.com/#organization",
+            "name": "VidhaiNilam",
+            "url": "https://vidhainilam.com/",
+            "description": "VidhaiNilam is a technology service provider in Chennai, Tamil Nadu, offering business websites, web hosting and domains, and employee management, attendance tracking and payroll software. It provides the KSAMJG website, staff management system and web address as a separate company.",
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Chennai",
+              "addressRegion": "Tamil Nadu",
+              "addressCountry": "IN"
+            },
+            "knowsAbout": [
+              "Website design and development",
+              "Web hosting and domains",
+              "Employee management software",
+              "Attendance tracking",
+              "Payroll software"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://ksamjg.vidhainilam.com/#website",
+            "name": "KSAMJG TECHNOLOGIES PRIVATE LIMITED",
+            "url": "https://ksamjg.vidhainilam.com/",
+            "inLanguage": "en-IN",
+            "publisher": {
+              "@id": "https://ksamjg.vidhainilam.com/#organization"
+            },
+            "creator": {
+              "@id": "https://vidhainilam.com/#organization"
+            },
+            "provider": {
+              "@id": "https://vidhainilam.com/#organization"
+            }
+          },
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://ksamjg.vidhainilam.com/#staff-system",
+            "name": "KSAMJG Employee Management & Attendance System",
+            "applicationCategory": "BusinessApplication",
+            "operatingSystem": "Web browser",
+            "description": "Employee records, attendance tracking, work-done reports and payroll for KSAMJG TECHNOLOGIES PRIVATE LIMITED staff, built and provided by VidhaiNilam.",
+            "url": "https://ksamjg.vidhainilam.com/login",
+            "creator": {
+              "@id": "https://vidhainilam.com/#organization"
+            },
+            "provider": {
+              "@id": "https://vidhainilam.com/#organization"
+            }
           }
-        ],
-        "knowsAbout": [
-          "CCTV & Surveillance",
-          "Automated Fare Collection",
-          "Passenger Information Display Systems",
-          "Telecom Networking",
-          "Software Engineering"
         ]
       }
     </script>

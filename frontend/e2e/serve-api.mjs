@@ -13,7 +13,19 @@ const py = join(
   '.venv',
   process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python',
 );
-const env = { ...process.env, DATABASE_URL: `sqlite:///${db.replace(/\\/g, '/')}` };
+let env = { ...process.env, DATABASE_URL: `sqlite:///${db.replace(/\\/g, '/')}` };
+
+// E2E_PG_URL=postgresql+pg8000://… → copy the SQLite copy into that (throwaway) PostgreSQL database
+// and run the tests against PostgreSQL instead.
+if (process.env.E2E_PG_URL) {
+  const c = spawnSync(
+    py,
+    ['-m', 'tools.sqlite_to_pg', '--sqlite', db, '--pg', process.env.E2E_PG_URL, '--force'],
+    { cwd: backend, env, stdio: 'inherit' },
+  );
+  if (c.status !== 0) process.exit(c.status ?? 1);
+  env = { ...process.env, DATABASE_URL: process.env.E2E_PG_URL };
+}
 
 // Known test logins on the copy only.
 const setup = `

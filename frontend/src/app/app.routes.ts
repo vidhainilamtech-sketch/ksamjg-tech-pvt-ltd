@@ -16,6 +16,19 @@ export const routes: Routes = [
     title: 'Login | KSAMJG Technologies',
     loadComponent: () => import('./pages/login').then((m) => m.Login),
   },
+  // Public pages, text edited in Masters → Terms & FAQ
+  {
+    path: 'terms',
+    data: { kind: 'terms' },
+    title: 'Terms & Conditions | KSAMJG TECHNOLOGIES PRIVATE LIMITED',
+    loadComponent: () => import('./pages/legal').then((m) => m.LegalPage),
+  },
+  {
+    path: 'faq',
+    data: { kind: 'faq' },
+    title: 'FAQ | KSAMJG TECHNOLOGIES PRIVATE LIMITED',
+    loadComponent: () => import('./pages/legal').then((m) => m.LegalPage),
+  },
   {
     path: '',
     canActivate: [authGuard],
@@ -89,7 +102,8 @@ export const routes: Routes = [
             path: 'website',
             title: 'Website | KSAMJG',
             canActivate: [permGuard('users')],
-            loadComponent: () => import('./pages/details/website').then((m) => m.Website),
+            // Contact & social (unchanged form) + Terms + FAQ as sub-tabs
+            loadComponent: () => import('./pages/details/site-pages').then((m) => m.SitePages),
           },
         ],
       },
@@ -115,6 +129,12 @@ export const routes: Routes = [
         title: 'Reports | KSAMJG',
         canActivate: [permGuard('reports', 'worklog')],
         loadComponent: () => import('./pages/reports').then((m) => m.Reports),
+      },
+      {
+        path: 'backup',
+        title: 'Backup | KSAMJG',
+        canActivate: [permGuard('backup')],
+        loadComponent: () => import('./pages/backup').then((m) => m.BackupPage),
       },
       {
         path: 'profile',

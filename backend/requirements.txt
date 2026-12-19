@@ -5,3 +5,5 @@ pydantic>=2.7
 python-jose[cryptography]>=3.3
 bcrypt>=4.1
 python-multipart>=0.0.9
+# PostgreSQL driver (pure Python): DATABASE_URL=postgresql+pg8000://user:pw@127.0.0.1:5432/ksamjg
+pg8000>=1.31
