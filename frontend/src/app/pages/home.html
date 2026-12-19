@@ -270,49 +270,89 @@
           <li>✅ 24/7 maintenance &amp; support</li>
         </ul>
       </div>
-      <form class="enq-form" reveal (submit)="sendEnquiry($event)" #ef>
-        <div class="two">
-          <label
-            >Your name *<input
-              name="name"
-              required
-              minlength="2"
-              maxlength="120"
-              autocomplete="name"
-          /></label>
-          <label>Company<input name="company" maxlength="120" autocomplete="organization" /></label>
+      @if (enqDone()) {
+        <div class="enq-form enq-done" role="status">
+          <span class="big">🎉</span>
+          <h3>Thank you, {{ enqDone() }}!</h3>
+          <p>We received your enquiry. Our team will contact you within one working day.</p>
+          <button type="button" class="btn-p" (click)="enqDone.set('')">
+            Send another enquiry
+          </button>
         </div>
-        <div class="two">
+      } @else {
+        <form class="enq-form" reveal (submit)="sendEnquiry($event)" novalidate>
+          <p class="step">1 · What do you need help with?</p>
+          <div class="svc" role="group" aria-label="Services">
+            @for (v of services; track v.k) {
+              <button
+                type="button"
+                [class.on]="picked().includes(v.k)"
+                (click)="toggleSvc(v.k)"
+                [attr.aria-pressed]="picked().includes(v.k)"
+              >
+                {{ v.i }} {{ v.k }}
+              </button>
+            }
+          </div>
           <label
-            >Phone<input
-              name="phone"
-              type="tel"
-              maxlength="20"
-              pattern="[0-9+\-\s]{7,20}"
-              autocomplete="tel"
-          /></label>
-          <label
-            >Email<input name="email" type="email" maxlength="120" autocomplete="email"
-          /></label>
-        </div>
-        <label
-          >Project details *<textarea
-            name="message"
-            rows="4"
-            required
-            minlength="5"
-            maxlength="3000"
-            placeholder="e.g. CCTV for 12 metro stations, AFC gates maintenance…"
-          ></textarea>
-        </label>
-        <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
-        @if (enqMsg()) {
-          <p class="enq-msg" [class.err]="enqErr()" role="status">{{ enqMsg() }}</p>
-        }
-        <button class="btn-p" type="submit" [disabled]="enqBusy()">
-          {{ enqBusy() ? 'Sending…' : 'Send enquiry' }} <span>→</span>
-        </button>
-      </form>
+            >Tell us a little more <small>(optional)</small
+            ><textarea
+              name="details"
+              rows="3"
+              maxlength="3000"
+              placeholder="e.g. CCTV for 12 metro stations, AFC gate maintenance…"
+            ></textarea>
+          </label>
+          <p class="step">2 · How can we reach you?</p>
+          <div class="two">
+            <label
+              >Your name *<input name="name" maxlength="120" autocomplete="name" placeholder="Name"
+            /></label>
+            <label
+              >Company <small>(optional)</small
+              ><input name="company" maxlength="120" autocomplete="organization"
+            /></label>
+          </div>
+          <div class="two">
+            <label
+              >Phone / WhatsApp<input
+                name="phone"
+                type="tel"
+                inputmode="tel"
+                maxlength="20"
+                autocomplete="tel"
+                placeholder="98765 43210"
+            /></label>
+            <label
+              >Email<input
+                name="email"
+                type="email"
+                maxlength="120"
+                autocomplete="email"
+                placeholder="you@company.com"
+            /></label>
+          </div>
+          <small class="hint"
+            >Give us a phone number <b>or</b> an email – whichever you prefer.</small
+          >
+          <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          @if (enqMsg()) {
+            <div class="enq-msg err" role="alert">
+              {{ enqMsg() }}
+              @if (enqMail()) {
+                <a class="mail-alt" [href]="enqMail()">✉️ Email us instead</a>
+              }
+            </div>
+          }
+          <button class="btn-p" type="submit" [disabled]="enqBusy()">
+            {{ enqBusy() ? 'Sending…' : 'Send enquiry' }} <span>→</span>
+          </button>
+          <p class="direct">
+            Prefer email?
+            <a href="mailto:sales@ksamjg.com?subject=Project%20enquiry">sales&#64;ksamjg.com</a>
+          </p>
+        </form>
+      }
     </div>
   </section>
 </main>

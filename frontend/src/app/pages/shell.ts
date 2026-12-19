@@ -153,6 +153,9 @@ const NAV: NavItem[] = [
             aria-label="More"
           >
             <span class="grab"></span>
+            <button type="button" class="m-x more-x" (click)="more.set(false)" aria-label="Close">
+              ✕
+            </button>
             <div class="more-grid">
               @for (n of moreLinks(); track n.path) {
                 <a [routerLink]="n.path" routerLinkActive="on" (click)="more.set(false)"

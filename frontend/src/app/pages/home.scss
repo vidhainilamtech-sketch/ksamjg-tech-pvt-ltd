@@ -1077,3 +1077,68 @@ p {
     animation: none;
   }
 }
+
+.enq-form .step {
+  margin: 0.2rem 0 -0.2rem;
+  font-weight: 800;
+  color: #1e3a8a;
+  font-size: 0.9rem;
+}
+.enq-form small {
+  font-weight: 500;
+  color: #64748b;
+}
+.enq-form .hint {
+  margin-top: -0.4rem;
+}
+.svc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.svc button {
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #334155;
+  border-radius: 999px;
+  padding: 0.45rem 0.8rem;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.svc button.on {
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 6px 14px -8px #4f46e5;
+}
+.enq-msg .mail-alt {
+  display: inline-block;
+  margin-left: 0.5rem;
+  font-weight: 700;
+  color: #1d4ed8;
+}
+.direct {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #64748b;
+}
+.enq-done {
+  text-align: center;
+  justify-items: center;
+}
+.enq-done .big {
+  font-size: 3rem;
+  animation: bot-bob 2s ease-in-out infinite;
+}
+.enq-done h3 {
+  margin: 0;
+}
+/* keep the robot button from covering the footer credit on phones */
+@media (max-width: 760px) {
+  .copy {
+    padding-bottom: 5rem;
+  }
+}

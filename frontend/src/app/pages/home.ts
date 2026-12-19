@@ -41,32 +41,76 @@ export class Home implements OnInit {
   enqBusy = signal(false);
   enqMsg = signal('');
   enqErr = signal(false);
+  services = [
+    { k: 'CCTV', i: '📹' },
+    { k: 'AFC', i: '🎫' },
+    { k: 'PIDS', i: '🖥️' },
+    { k: 'Networking', i: '🌐' },
+    { k: 'Software', i: '💻' },
+    { k: 'Maintenance', i: '🛠️' },
+    { k: 'Other', i: '💬' },
+  ];
+  picked = signal<string[]>([]);
+  enqDone = signal('');
+  enqMail = signal('');
+  toggleSvc(k: string) {
+    this.picked.update((l) => (l.includes(k) ? l.filter((x) => x !== k) : [...l, k]));
+  }
   sendEnquiry(ev: Event) {
     ev.preventDefault();
     const f = ev.target as HTMLFormElement;
-    if (!f.reportValidity()) return;
     const d = Object.fromEntries(new FormData(f)) as Record<string, string>;
-    if (!d['phone'] && !d['email']) {
+    const name = (d['name'] || '').trim();
+    const phone = (d['phone'] || '').trim();
+    const email = (d['email'] || '').trim();
+    const details = (d['details'] || '').trim();
+    const svc = this.picked();
+    this.enqMail.set('');
+    const fail = (m: string) => {
       this.enqErr.set(true);
-      this.enqMsg.set('Please give a phone number or an email so we can reply.');
-      return;
-    }
+      this.enqMsg.set(m);
+    };
+    if (!svc.length && details.length < 5)
+      return fail('Please pick a service or tell us what you need.');
+    if (name.length < 2) return fail('Please enter your name.');
+    if (!phone && !email) return fail('Please give a phone number or an email so we can reply.');
+    if (phone && !/^[0-9+\-\s]{7,20}$/.test(phone)) return fail('Please check the phone number.');
+    if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return fail('Please check the email.');
+    const message = [svc.length ? 'Services: ' + svc.join(', ') : '', details]
+      .filter(Boolean)
+      .join('\n');
     this.enqBusy.set(true);
     this.enqMsg.set('');
-    this.api.post('/enquiries', d).subscribe({
-      next: () => {
-        this.enqBusy.set(false);
-        this.enqErr.set(false);
-        this.enqMsg.set('🎉 Thank you! We received your enquiry and will contact you soon.');
-        f.reset();
-      },
-      error: (e) => {
-        this.enqBusy.set(false);
-        this.enqErr.set(true);
-        this.enqMsg.set(errMsg(e));
-      },
-    });
+    this.api
+      .post('/enquiries', {
+        name,
+        phone,
+        email,
+        company: (d['company'] || '').trim(),
+        message,
+        website: d['website'] || '',
+      })
+      .subscribe({
+        next: () => {
+          this.enqBusy.set(false);
+          this.enqErr.set(false);
+          this.picked.set([]);
+          this.enqDone.set(name.split(' ')[0]);
+        },
+        error: (e) => {
+          this.enqBusy.set(false);
+          // Our server could not take it: offer a ready-made email with the same details.
+          const body = encodeURIComponent(
+            `${message}\n\nName: ${name}\nPhone: ${phone}\nEmail: ${email}\nCompany: ${d['company'] || ''}`,
+          );
+          if (e?.status === 0 || e?.status === 404 || e?.status >= 500) {
+            fail("Sorry, we couldn't send your enquiry right now.");
+            this.enqMail.set(`mailto:sales@ksamjg.com?subject=Project%20enquiry&body=${body}`);
+          } else fail(errMsg(e));
+        },
+      });
   }
+
   private meta = inject(Meta);
   scrolled = signal(false);
   menu = signal(false);
