@@ -1,10 +1,11 @@
 import { MySummary } from './my-attendance';
 import { Component, computed, inject, signal } from '@angular/core';
-import { DecimalPipe } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { Api } from '../core/api';
 import { Auth } from '../core/auth';
+import { EnquiryAlerts } from '../core/alerts';
 
 const PALETTE = [
   '#6366f1',
@@ -35,7 +36,7 @@ interface Dash {
 
 @Component({
   selector: 'app-dashboard',
-  imports: [RouterLink, DecimalPipe, FormsModule],
+  imports: [RouterLink, DecimalPipe, DatePipe, FormsModule],
   styles: [
     `
       .hero {
@@ -714,6 +715,26 @@ interface Dash {
         </div>
       }
     } @else if (d(); as d) {
+      @if (alerts.count()) {
+        <div class="enq-bar" role="alert">
+          <span class="bell" aria-hidden="true">🔔</span>
+          <div class="eb-tx">
+            <b
+              >{{ alerts.count() }} new enquir{{ alerts.count() === 1 ? 'y' : 'ies' }} from the
+              website</b
+            >
+            <ul>
+              @for (e of alerts.latest(); track e.id) {
+                <li>
+                  <b>{{ e.name }}</b>{{ e.company ? ' · ' + e.company : '' }} – {{ e.message }}
+                  <small>{{ e.created_at + 'Z' | date: 'dd/MM/yyyy, h:mm a' }}</small>
+                </li>
+              }
+            </ul>
+          </div>
+          <a class="btn sm eb-go" routerLink="/details/enquiries">View all →</a>
+        </div>
+      }
       @if (actions().length) {
         <div class="quick">
           @for (a of actions(); track a.link; let i = $index) {
@@ -997,6 +1018,7 @@ interface Dash {
 })
 export class Dashboard {
   private api = inject(Api);
+  alerts = inject(EnquiryAlerts);
   auth = inject(Auth);
   d = signal<Dash | null>(null);
   palette = PALETTE;

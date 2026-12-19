@@ -70,6 +70,9 @@ def upgrade_schema():
                 SELECT id, employee_id, printf('%04d-%02d-01', year, month), date(printf('%04d-%02d-01', year, month), '+1 month', '-1 day'),
                 year, month, days_present, extra_total, earned, allowances, deductions, net_pay, status, generated_at FROM salaries_old"""))
             con.execute(text("DROP TABLE salaries_old"))
+        # v2.12: per-user enquiry alerts.
+        if "users" in tables and "enquiries_seen_at" not in cols("users"):
+            con.execute(text("ALTER TABLE users ADD COLUMN enquiries_seen_at DATETIME"))
         # v2.11: attendance can be marked Absent.
         if "attendance" in tables and "absent" not in cols("attendance"):
             con.execute(text("ALTER TABLE attendance ADD COLUMN absent BOOLEAN NOT NULL DEFAULT 0"))

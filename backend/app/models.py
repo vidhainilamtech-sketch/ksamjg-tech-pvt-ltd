@@ -40,6 +40,7 @@ class User(Base):
     role_id: Mapped[int] = mapped_column(ForeignKey("roles.id"))
     # Self-service login for a workforce employee: sees only their own attendance & work (never salary).
     employee_id: Mapped[int | None] = mapped_column(ForeignKey("employees.id"), nullable=True)
+    enquiries_seen_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)  # enquiry alerts: last time this user looked
     must_change_password: Mapped[bool] = mapped_column(Boolean, default=True)  # temp password: change at first login
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
@@ -211,3 +212,10 @@ class Enquiry(Base):
     message: Mapped[str] = mapped_column(Text)
     is_read: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, index=True)
+
+
+class SiteSetting(Base):
+    """Public website contact details and social links (key → value), edited by admins."""
+    __tablename__ = "site_settings"
+    key: Mapped[str] = mapped_column(String(40), primary_key=True)
+    value: Mapped[str] = mapped_column(String(300), default="")

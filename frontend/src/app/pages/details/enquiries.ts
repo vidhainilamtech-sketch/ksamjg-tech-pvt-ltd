@@ -1,6 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { Api } from '../../core/api';
+import { Auth } from '../../core/auth';
+import { EnquiryAlerts } from '../../core/alerts';
 
 interface Enquiry {
   id: number;
@@ -18,7 +20,7 @@ interface Enquiry {
   selector: 'app-enquiries',
   imports: [DatePipe],
   template: `
-    <p class="muted hint">📨 Messages sent from the website's enquiry form, newest first.</p>
+    <p class="muted hint">📨 Enquiry history from the website form – newest first.</p>
     @for (e of items(); track e.id) {
       <div class="card enq" [class.new]="!e.is_read">
         <div class="eh">
@@ -41,15 +43,17 @@ interface Enquiry {
             <a class="btn sm" [href]="'mailto:' + e.email">✉️ {{ e.email }}</a>
           }
           <span class="grow"></span>
-          @if (!e.is_read) {
-            <button class="btn sm" (click)="read(e)">✓ Mark read</button>
+          @if (!ro) {
+            @if (!e.is_read) {
+              <button class="btn sm" (click)="read(e)">✓ Mark read</button>
+            }
+            <button
+              class="btn ico i-del sm"
+              (click)="del(e)"
+              title="Delete"
+              aria-label="Delete"
+            ></button>
           }
-          <button
-            class="btn ico i-del sm"
-            (click)="del(e)"
-            title="Delete"
-            aria-label="Delete"
-          ></button>
         </div>
       </div>
     } @empty {
@@ -100,11 +104,13 @@ interface Enquiry {
 })
 export class Enquiries {
   private api = inject(Api);
+  ro = inject(Auth).readOnly();
   items = signal<Enquiry[]>([]);
   total = signal(0);
   private page = 1;
   constructor() {
     this.load();
+    inject(EnquiryAlerts).seen(); // opening the list clears this user's alert
   }
   load() {
     this.api

@@ -1142,3 +1142,25 @@ p {
     padding-bottom: 5rem;
   }
 }
+
+.foot ul a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.soc-row {
+  display: inline-flex;
+  gap: 0.45rem;
+}
+.soc {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.15s;
+}
+.soc:hover {
+  transform: translateY(-2px) scale(1.06);
+}

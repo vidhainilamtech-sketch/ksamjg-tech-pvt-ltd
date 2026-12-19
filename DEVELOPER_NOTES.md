@@ -67,7 +67,7 @@ cd frontend
 npx prettier --write "src/**/*.{ts,html,scss,json}"
 npm run test -- --watch=false
 npx ng build
-npx playwright test          # E2E: mobile, tablet, desktop (needs both servers running)
+npm run e2e                  # E2E: mobile, tablet, desktop – starts its own servers (:8011 API on a DB copy, :4310 site)
 ```
 
 ## 4. Roles & permissions
@@ -96,7 +96,11 @@ npx playwright test          # E2E: mobile, tablet, desktop (needs both servers 
 | attendance | employee_id, date (unique pair), station_id?, shift_id?, half_day, check_in?, check_out?, per_day_salary (snapshot), extra_amount, amount | amount = per-day (½ if half day) + extra |
 | salaries | employee_id, date_from, date_to, days_present, extra_total, earned, earned_manual, allowances, deductions, advance, net_pay, status (generated/paid), paid_at | |
 | advances | employee_id, date, amount, note, salary_id? | recovered by the next salary |
-| work_logs | date, employee_id?, content, station_ids JSON, all_stations, created_by | |
+| work_logs | date, employee_id?, content, station_ids JSON, all_stations, created_by | station optional |
+| holidays | date (unique), name | display only: grey "H" column in the register / day-wise sheet, no pay effect |
+| enquiries | name, phone, email, company, message, is_read, created_at | public home-page form |
+| site_settings | key, value | public contact details & social links, edited in Masters → Website |
+| users.enquiries_seen_at | | per-user enquiry alert marker (bell + dashboard bar) |
 
 **Migrations:** there is no Alembic. `database.upgrade_schema()` runs at startup and applies small,
 idempotent steps (`ALTER TABLE … ADD COLUMN` if missing, table rebuilds when a column must become

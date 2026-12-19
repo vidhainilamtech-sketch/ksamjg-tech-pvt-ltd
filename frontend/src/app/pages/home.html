@@ -368,14 +368,16 @@
           [href]="'https://wa.me/' + contact.whatsapp + '?text=' + waText"
           target="_blank"
           rel="noopener"
-          ><span>💬</span>WhatsApp</a
+          ><app-soc k="whatsapp" [size]="18" />WhatsApp</a
         >
       }
       @if (contact.phone) {
-        <a role="menuitem" class="call" [href]="'tel:' + contact.phone"><span>📞</span>Call us</a>
+        <a role="menuitem" class="call" [href]="'tel:' + contact.phone"
+          ><app-soc k="phone" [size]="18" />Call us</a
+        >
       }
       <a role="menuitem" class="mail" [href]="'mailto:' + contact.email + '?subject=Enquiry'"
-        ><span>✉️</span>Gmail</a
+        ><app-soc k="email" [size]="18" />Gmail</a
       >
       <a role="menuitem" class="form" (click)="bot.set(false); go('enquiry')"
         ><span>📝</span>Enquiry form</a
@@ -419,14 +421,55 @@
     <div>
       <h4>Contact</h4>
       <ul>
-        <li><a href="mailto:sales@ksamjg.com">sales&#64;ksamjg.com</a></li>
-        <li><a href="mailto:ksamjg91@gmail.com">ksamjg91&#64;gmail.com</a></li>
+        @if (site()?.phone) {
+          <li>
+            <a [href]="'tel:' + site()!.phone"
+              ><app-soc k="phone" [size]="15" [mono]="true" /> {{ site()!.phone }}</a
+            >
+          </li>
+        }
+        <li>
+          <a [href]="'mailto:' + (site()?.email || 'sales@ksamjg.com')"
+            ><app-soc k="email" [size]="15" [mono]="true" />
+            {{ site()?.email || 'sales@ksamjg.com' }}</a
+          >
+        </li>
+        @if (site()?.email2) {
+          <li>
+            <a [href]="'mailto:' + site()!.email2"
+              ><app-soc k="email" [size]="15" [mono]="true" /> {{ site()!.email2 }}</a
+            >
+          </li>
+        }
+        @if (site()?.website) {
+          <li>
+            <a [href]="site()!.website" target="_blank" rel="noopener"
+              ><app-soc k="website" [size]="15" [mono]="true" />
+              {{ site()!.website.replace('https://', '') }}</a
+            >
+          </li>
+        }
         <li><a routerLink="/login">Staff login (employees only)</a></li>
       </ul>
     </div>
   </div>
   <div class="wrap copy">
     <span>© {{ year }} KSAMJG TECHNOLOGIES PRIVATE LIMITED. All rights reserved.</span>
+    @if (socials().length) {
+      <span class="soc-row" aria-label="Follow us">
+        @for (x of socials(); track x.k) {
+          <a
+            class="soc"
+            [href]="x.href"
+            target="_blank"
+            rel="noopener"
+            [title]="x.label"
+            [attr.aria-label]="x.label"
+            ><app-soc [k]="x.k" [size]="18"
+          /></a>
+        }
+      </span>
+    }
     <a class="dev-credit" href="https://vidhainilam.com" target="_blank" rel="noopener"
       >Website designed &amp; developed by
       <img src="vidhainilam-logo.png" alt="VidhaiNilam" width="103" height="22"

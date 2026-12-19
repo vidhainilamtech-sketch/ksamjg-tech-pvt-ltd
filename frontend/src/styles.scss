@@ -2298,3 +2298,111 @@ html[data-theme='dark'] .app-foot .v1 {
   float: none;
   margin: 0;
 }
+
+/* ---------- Enquiry alerts ---------- */
+.bell-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--card);
+  text-decoration: none;
+  font-size: 1.05rem;
+  flex-shrink: 0;
+}
+.bell-btn.ring {
+  animation: bell-shake 1.2s ease-in-out infinite;
+  border-color: #fca5a5;
+  background: #fff1f2;
+}
+.bell-n {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 0 2px var(--card);
+}
+@keyframes bell-shake {
+  0%,
+  50%,
+  100% {
+    transform: rotate(0);
+  }
+  10%,
+  30% {
+    transform: rotate(-14deg);
+  }
+  20%,
+  40% {
+    transform: rotate(14deg);
+  }
+}
+.enq-bar {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+  padding: 0.8rem 1rem;
+  margin-bottom: 1rem;
+  border-radius: 16px;
+  color: #fff;
+  background: linear-gradient(135deg, #f43f5e, #f97316);
+  box-shadow: 0 14px 30px -16px #e11d48;
+}
+.enq-bar .bell {
+  font-size: 1.6rem;
+  animation: bell-shake 1.2s ease-in-out infinite;
+}
+.enq-bar .eb-tx {
+  flex: 1;
+  min-width: 0;
+}
+.enq-bar ul {
+  list-style: none;
+  margin: 0.3rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.2rem;
+  font-size: 0.82rem;
+}
+.enq-bar li {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.enq-bar li small {
+  opacity: 0.8;
+  margin-left: 0.3rem;
+}
+.enq-bar .eb-go {
+  background: #fff;
+  color: #e11d48;
+  border: 0;
+  flex-shrink: 0;
+}
+@media (max-width: 640px) {
+  .enq-bar {
+    flex-wrap: wrap;
+  }
+  .enq-bar .eb-go {
+    width: 100%;
+    justify-content: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bell-btn.ring,
+  .enq-bar .bell {
+    animation: none;
+  }
+}

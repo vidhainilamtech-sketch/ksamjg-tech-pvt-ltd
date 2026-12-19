@@ -85,6 +85,12 @@ export const routes: Routes = [
             canActivate: [permGuard('users')],
             loadComponent: () => import('./pages/details/enquiries').then((m) => m.Enquiries),
           },
+          {
+            path: 'website',
+            title: 'Website | KSAMJG',
+            canActivate: [permGuard('users')],
+            loadComponent: () => import('./pages/details/website').then((m) => m.Website),
+          },
         ],
       },
       {

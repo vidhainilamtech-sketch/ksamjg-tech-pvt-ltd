@@ -3,6 +3,7 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map } from 'rxjs';
 import { Auth } from '../core/auth';
+import { EnquiryAlerts } from '../core/alerts';
 import { Perm } from '../core/api';
 
 interface NavItem {
@@ -102,6 +103,19 @@ const NAV: NavItem[] = [
             </button>
           }
         </div>
+        @if (auth.can('users')) {
+          <a
+            class="bell-btn"
+            [class.ring]="alerts.count()"
+            routerLink="/details/enquiries"
+            [title]="alerts.count() ? alerts.count() + ' new enquiries' : 'Enquiries'"
+            [attr.aria-label]="alerts.count() + ' new enquiries'"
+            >🔔
+            @if (alerts.count()) {
+              <span class="bell-n">{{ alerts.count() > 9 ? '9+' : alerts.count() }}</span>
+            }
+          </a>
+        }
         <div class="who">
           <span
             ><b>{{ auth.user()?.full_name }}</b
@@ -180,6 +194,8 @@ const NAV: NavItem[] = [
 })
 export class Shell {
   auth = inject(Auth);
+  alerts = inject(EnquiryAlerts);
+  private _a = this.alerts.start();
   menu = signal(false);
   /** Phone "More" bottom sheet (no side menu on phones). */
   more = signal(false);

@@ -20,3 +20,4 @@ TEMP-LOGINS*.csv
 frontend/test-results/
 frontend/playwright-report/
 .vscode/
+frontend/e2e.log

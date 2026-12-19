@@ -3,6 +3,7 @@ import { Meta, Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { Auth, errMsg } from '../core/auth';
 import { Api } from '../core/api';
+import { SOCIAL, SOCIAL_KEYS, SiteInfo, SocialIcon, socialHref } from '../shared/social';
 import { Reveal } from '../shared/reveal';
 
 const ICON: Record<string, string> = {
@@ -26,7 +27,7 @@ const ICON: Record<string, string> = {
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, Reveal],
+  imports: [RouterLink, Reveal, SocialIcon],
   templateUrl: './home.html',
   styleUrl: './home.scss',
 })
@@ -35,7 +36,22 @@ export class Home implements OnInit {
   private api = inject(Api);
   private title = inject(Title);
   /** Contact options for the "Hi!" robot button. Fill whatsapp/phone (with country code, digits only). */
-  contact = { whatsapp: '', phone: '', email: 'ksamjg91@gmail.com' };
+  site = signal<SiteInfo | null>(null);
+  /** Filled social links, in display order. */
+  socials = () =>
+    SOCIAL_KEYS.filter((k) => this.site()?.[k]).map((k) => ({
+      k,
+      label: SOCIAL[k].label,
+      href: socialHref(k, this.site()![k]),
+    }));
+  get contact() {
+    const s = this.site();
+    return {
+      whatsapp: (s?.whatsapp || '').replace(/[^0-9]/g, ''),
+      phone: s?.phone || '',
+      email: s?.email2 || s?.email || 'ksamjg91@gmail.com',
+    };
+  }
   waText = encodeURIComponent('Hello KSAMJG, I would like to know more about your services.');
   bot = signal(false);
   enqBusy = signal(false);
@@ -207,6 +223,7 @@ export class Home implements OnInit {
   ];
 
   ngOnInit() {
+    this.api.get<SiteInfo>('/site').subscribe({ next: (r) => this.site.set(r), error: () => {} });
     this.title.setTitle(
       'KSAMJG Technologies | CCTV, AFC, PIDS & Digital Systems Engineering – Dindigul, Tamil Nadu',
     );
