@@ -2226,3 +2226,67 @@ html[data-theme='dark'] .app-foot .v1 {
   }
 }
 /* Export menu: section headers highlighted */
+
+/* Loader: transparent company logo, flapping like a butterfly */
+.pl-logo {
+  display: block;
+  width: 84px;
+  height: 84px;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 16px #4f46e533);
+  animation: pl-flap 0.45s ease-in-out infinite alternate;
+}
+@keyframes pl-flap {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0.72);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pl-logo,
+  .pl-fly {
+    animation: none;
+  }
+}
+/* Home + login footer credit: PNG logo on a white chip so it reads on dark backgrounds */
+.dev-credit img[src$='.png'] {
+  background: #fff;
+  border-radius: 6px;
+  padding: 2px 6px;
+  height: 24px;
+  width: auto;
+}
+/* Phones: keep the footer clear of the floating Add button */
+@media (max-width: 640px) {
+  .content:has(.head .btn.i-add) .app-foot {
+    margin-bottom: 3.2rem;
+  }
+  /* Compact login that fits one screen */
+  .login-bg {
+    padding: 0.8rem !important;
+    min-height: 100dvh;
+    align-items: center;
+  }
+  .login {
+    padding: 1rem 1.1rem !important;
+    gap: 0.55rem !important;
+  }
+  .login-logo {
+    width: 58px !important;
+    height: 58px !important;
+    margin-bottom: 0 !important;
+  }
+  .login h1 {
+    font-size: 1rem !important;
+    margin: 0.2rem 0 0 !important;
+  }
+  .login input {
+    min-height: 42px;
+  }
+  .login .foot {
+    margin: 0 !important;
+    font-size: 0.7rem;
+  }
+}

@@ -16,7 +16,6 @@ import { Auth, errMsg } from '../core/auth';
       >
         🔒 Staff login – for KSAMJG employees only
       </p>
-      <p class="muted">Employee Management &amp; Attendance System</p>
       <label
         >Username<input name="u" [(ngModel)]="username" required autocomplete="username" autofocus
       /></label>
@@ -38,7 +37,7 @@ import { Auth, errMsg } from '../core/auth';
       <p class="foot muted">
         <a class="dev-credit" href="https://vidhainilam.com" target="_blank" rel="noopener"
           >Website designed &amp; developed by
-          <img src="vidhainilam-logo.svg" alt="VidhaiNilam" width="103" height="22"
+          <img src="vidhainilam-logo.png" alt="VidhaiNilam" width="103" height="22"
         /></a>
       </p>
     </form>

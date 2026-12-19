@@ -171,6 +171,7 @@ export const notifyInterceptor: HttpInterceptorFn = (req, next) => {
       if (e.status === 401) {
         if (req.url.endsWith('/auth/login')) toast.error('Wrong user ID or password.');
       } else if (e.status === 403) toast.warn('Not allowed', errMsg(e));
+      else if (e.status === 429) toast.warn('Slow down', errMsg(e));
       else if (e.status === 0)
         toast.error('Cannot reach the server. Check your internet connection.');
       else if (e.status >= 500) toast.error('Please try again in a moment.');

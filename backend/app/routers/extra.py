@@ -83,7 +83,7 @@ def send_enquiry(body: EnquiryIn, request: Request, db: Session = Depends(get_db
         raise HTTPException(400, "Please enter a valid email")
     if body.phone and not re.fullmatch(r"[0-9+\-\s]{7,20}", body.phone):
         raise HTTPException(400, "Please enter a valid phone number")
-    _throttle(request.headers.get("x-forwarded-for", request.client.host if request.client else "?").split(",")[0])
+    _throttle(request.headers.get("x-forwarded-for", request.client.host if request.client else "?").split(",")[-1].strip())
     db.add(Enquiry(**body.model_dump(exclude={"website"})))
     db.commit()
     return {"ok": True}

@@ -353,6 +353,10 @@ interface Dash {
         border-radius: 50%;
         display: inline-block;
       }
+      .sub {
+        margin: -0.3rem 0 0.4rem;
+        font-size: 0.75rem;
+      }
       .donut-wrap {
         display: flex;
         align-items: center;
@@ -815,13 +819,16 @@ interface Dash {
       </div>
       <div class="panels">
         <div class="panel">
-          <h3><span class="dot" style="background:#10b981"></span>Today's Attendance</h3>
+          <h3>
+            <span class="dot" style="background:#10b981"></span>Attendance · {{ d.month_label }}
+          </h3>
+          <p class="muted sub">Change the period with This month / 📅 Custom above.</p>
           <div class="donut-wrap">
             <svg
               class="donut"
               viewBox="0 0 42 42"
               role="img"
-              [attr.aria-label]="d.present_today + ' present of ' + d.active_employees"
+              [attr.aria-label]="d.month_marks + ' days present of ' + expected()"
             >
               <circle cx="21" cy="21" r="15.915" fill="none" stroke="#e2e8f0" stroke-width="6" />
               <circle
@@ -842,13 +849,13 @@ interface Dash {
             </svg>
             <ul class="legend">
               <li>
-                <span class="dot" style="background:#10b981"></span>Present<b>{{
-                  d.present_today
+                <span class="dot" style="background:#10b981"></span>Present days<b>{{
+                  d.month_marks
                 }}</b>
               </li>
               <li>
-                <span class="dot" style="background:#cbd5e1"></span>Not marked<b>{{
-                  d.not_marked
+                <span class="dot" style="background:#cbd5e1"></span>Not present<b>{{
+                  notPresent()
                 }}</b>
               </li>
             </ul>
@@ -1045,9 +1052,15 @@ export class Dashboard {
   );
   max = computed(() => Math.max(1, ...this.bars().map((t) => t.present)));
   stationMax = computed(() => Math.max(1, ...(this.d()?.by_station ?? []).map((s) => s.count)));
-  presentPct = computed(() => {
+  /** Possible attendance in the period = active staff × days in the period. */
+  expected = computed(() => {
     const d = this.d();
-    return d && d.active_employees ? (d.present_today / d.active_employees) * 100 : 0;
+    return d ? d.active_employees * d.month_days : 0;
+  });
+  notPresent = computed(() => Math.max(0, this.expected() - (this.d()?.month_marks ?? 0)));
+  presentPct = computed(() => {
+    const e = this.expected();
+    return e ? Math.min(100, ((this.d()?.month_marks ?? 0) / e) * 100) : 0;
   });
 
   /** Shortcuts to where things are added; numbered setup steps while stations/employees are still empty. */

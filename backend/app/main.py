@@ -9,7 +9,20 @@ from .routers import users, masters, employees, attendance, salary, reports, wor
 Base.metadata.create_all(bind=engine)
 upgrade_schema()
 
-app = FastAPI(title="KSAMJG TECHNOLOGIES PRIVATE LIMITED – Employee Management API", version="2.4.0")
+# API docs are hidden on the live server (set ENABLE_DOCS=1 to see /docs locally).
+_docs = os.getenv("ENABLE_DOCS", "1" if not os.getenv("SECRET_KEY") else "0") == "1"
+app = FastAPI(title="KSAMJG TECHNOLOGIES PRIVATE LIMITED – Employee Management API", version="2.5.0",
+              docs_url="/docs" if _docs else None, redoc_url=None, openapi_url="/openapi.json" if _docs else None)
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    resp = await call_next(request)
+    resp.headers.setdefault("X-Content-Type-Options", "nosniff")
+    resp.headers.setdefault("X-Frame-Options", "DENY")
+    resp.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    resp.headers.setdefault("Cache-Control", "no-store")
+    return resp
 
 origins = os.getenv("CORS_ORIGINS", "http://localhost:4200,http://127.0.0.1:4200,https://ksamjg.vidhainilam.com").split(",")
 app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=True,

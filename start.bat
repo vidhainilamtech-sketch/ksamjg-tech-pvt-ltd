@@ -1,7 +1,7 @@
 @echo off
 title KSAMJG - launcher
 echo Starting KSAMJG backend (port 8000) and frontend (port 4200)...
-start "KSAMJG Backend" cmd /k "cd /d %~dp0backend && .venv\Scripts\python -m uvicorn app.main:app --host 127.0.0.1 --port 8000"
+start "KSAMJG Backend" cmd /k "cd /d %~dp0backend && .venv\Scripts\python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload"
 start "KSAMJG Frontend" cmd /k "cd /d %~dp0frontend && npx ng serve"
 echo Waiting for the site to compile...
 timeout /t 15 /nobreak >nul

@@ -245,7 +245,7 @@ import { Auth, errMsg } from '../../core/auth';
         width: 100%;
         border-collapse: separate;
         border-spacing: 0;
-        min-width: 760px;
+        min-width: 640px;
       }
       .mx th,
       .mx td {
@@ -268,6 +268,13 @@ import { Auth, errMsg } from '../../core/auth';
       }
       .mx th .pl {
         display: block;
+        white-space: normal;
+        max-width: 112px;
+        margin: 0 auto;
+        line-height: 1.25;
+      }
+      .mx thead th {
+        vertical-align: bottom;
       }
       .mx .rc {
         text-align: left;

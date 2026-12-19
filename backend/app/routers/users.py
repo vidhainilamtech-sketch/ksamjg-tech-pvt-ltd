@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import Request, APIRouter, Depends, HTTPException, Query
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy import select, or_, func
 from sqlalchemy.orm import Session
@@ -28,13 +28,43 @@ def _check_employee(db: Session, emp_id: int | None, uid: int | None = None):
 
 
 # ---------------- Auth ----------------
+_DUMMY_HASH = hash_password("not-a-real-password")
+# Brute-force protection: too many wrong passwords from one IP, or for one user ID, locks login for a while.
+_FAILS: dict[str, list[float]] = {}
+_WINDOW = _LOCK = 15 * 60
+_MAX = {"user": 5, "ip": 20}  # 5 wrong tries per user ID; 20 per network (office Wi-Fi is shared)
+
+
+def _client_ip(request: Request) -> str:
+    # Caddy appends the real client address last; earlier values can be faked by the visitor.
+    return (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "?")).split(",")[-1].strip()
+
+
+def _locked(key: str, now: float) -> bool:
+    hits = [t for t in _FAILS.get(key, []) if now - t < _WINDOW]
+    _FAILS[key] = hits
+    return len(hits) >= _MAX[key.split(":", 1)[0]] and now - hits[-1] < _LOCK
+
+
 @router.post("/auth/login", response_model=schemas.Token)
-def login(form: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
-    user = db.scalar(select(User).where(User.username == form.username.strip()))
-    if not user or not verify_password(form.password, user.password_hash):
+def login(request: Request, form: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
+    import time
+    now = time.time()
+    uname = form.username.strip().lower()[:50]
+    keys = (f"ip:{_client_ip(request)}", f"user:{uname}")
+    if any(_locked(k, now) for k in keys):
+        raise HTTPException(429, "Too many wrong attempts. Please wait 15 minutes and try again.")
+    user = db.scalar(select(User).where(func.lower(User.username) == uname))
+    # Always run one hash check so a wrong user ID takes as long as a wrong password (no user-ID probing).
+    ok = verify_password(form.password, user.password_hash if user else _DUMMY_HASH)
+    if not user or not ok:
+        for k in keys:
+            _FAILS.setdefault(k, []).append(now)
         raise HTTPException(401, "Incorrect username or password")
     if not user.is_active:
         raise HTTPException(403, "Account is inactive")
+    for k in keys:
+        _FAILS.pop(k, None)
     return {"access_token": create_token(user), "user": user_out(user)}
 
 

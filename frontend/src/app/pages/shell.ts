@@ -129,7 +129,7 @@ const NAV: NavItem[] = [
             target="_blank"
             rel="noopener"
             title="vidhainilam.com"
-            ><img class="vn-grow" src="vidhainilam-mark.svg" alt="" width="26" height="26" /><b
+            ><img class="vn-grow" src="vidhainilam-mark.png" alt="" width="26" height="26" /><b
               ><span class="v1">Vidhai</span><span class="v2">Nilam</span></b
             ></a
           >
