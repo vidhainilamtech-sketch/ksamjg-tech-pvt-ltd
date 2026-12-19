@@ -1556,12 +1556,38 @@ html[data-theme='dark'] a.by img {
   text-decoration: none;
   font-size: 0.8rem;
 }
-.dev-credit img {
-  height: 22px;
-  width: auto;
-  background: #fff;
-  border-radius: 5px;
-  padding: 1px 3px;
+.dev-credit {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.dev-credit .vn-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  white-space: nowrap;
+}
+.dev-credit .vn-grow {
+  width: 24px;
+  height: 24px;
+  background: none;
+}
+.dev-credit .vn-name {
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+.dev-credit .v1 {
+  color: #1f6f54;
+}
+.dev-credit .v2 {
+  color: #c8663f;
+}
+/* dark backgrounds (home footer, dark theme): lighter leaf green */
+footer.foot .dev-credit .v1,
+html[data-theme='dark'] .dev-credit .v1 {
+  color: #7cc7a0;
+}
+footer.foot .dev-credit .v2 {
+  color: #f0915f;
 }
 
 /* Masters: app-style option chips */
@@ -2249,14 +2275,6 @@ html[data-theme='dark'] .app-foot .v1 {
   .pl-fly {
     animation: none;
   }
-}
-/* Home + login footer credit: PNG logo on a white chip so it reads on dark backgrounds */
-.dev-credit img[src$='.png'] {
-  background: #fff;
-  border-radius: 6px;
-  padding: 2px 6px;
-  height: 24px;
-  width: auto;
 }
 /* Phones: keep the footer clear of the floating Add button */
 @media (max-width: 640px) {

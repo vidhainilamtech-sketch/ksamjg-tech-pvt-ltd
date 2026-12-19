@@ -1136,8 +1136,14 @@ p {
 .enq-done h3 {
   margin: 0;
 }
-/* keep the robot button from covering the footer credit on phones */
+/* keep the robot button from covering the footer credit */
+.copy {
+  padding-right: 5.5rem;
+}
 @media (max-width: 760px) {
+  .copy {
+    padding-right: 0;
+  }
   .copy {
     padding-bottom: 5rem;
   }
