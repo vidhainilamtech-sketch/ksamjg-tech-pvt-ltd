@@ -1,4 +1,4 @@
-import { Component, OnInit, output, signal } from '@angular/core';
+import { Component, OnInit, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MONTHS } from './fmt';
 
@@ -20,7 +20,14 @@ const dmy = (s: string) => s.split('-').reverse().join('/');
   template: ` <div class="rp">
     <div class="seg">
       @for (m of modes; track m.k) {
-        <button type="button" [class.on]="mode() === m.k" (click)="setMode(m.k)">{{ m.l }}</button>
+        <button
+          type="button"
+          [class.on]="mode() === m.k"
+          [class.nq]="m.k === 'quarter' && noQuarterOnPhone()"
+          (click)="setMode(m.k)"
+        >
+          {{ m.l }}
+        </button>
       }
     </div>
     @switch (mode()) {
@@ -98,6 +105,9 @@ const dmy = (s: string) => s.split('-').reverse().join('/');
         flex-wrap: nowrap;
       }
       @media (max-width: 640px) {
+        .seg button.nq {
+          display: none;
+        }
         .rp {
           gap: 0.35rem;
         }
@@ -119,6 +129,8 @@ const dmy = (s: string) => s.split('-').reverse().join('/');
 })
 export class RangePicker implements OnInit {
   changed = output<DateRange>();
+  /** Phones: show only Monthly + Custom. */
+  noQuarterOnPhone = input(false);
   modes = [
     { k: 'month' as Mode, l: 'Monthly' },
     { k: 'quarter' as Mode, l: 'Quarterly' },

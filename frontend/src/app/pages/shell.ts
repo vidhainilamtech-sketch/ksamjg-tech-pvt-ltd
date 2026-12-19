@@ -81,10 +81,6 @@ const NAV: NavItem[] = [
           </button>
         }
       </div>
-      <a class="by" href="https://vidhainilam.com" target="_blank" rel="noopener"
-        >Website designed &amp; developed by
-        <img src="vidhainilam-logo.svg" alt="VidhaiNilam" width="120" height="26"
-      /></a>
     </aside>
     <div class="backdrop" (click)="menu.set(false)"></div>
     <main>
@@ -123,7 +119,20 @@ const NAV: NavItem[] = [
         ></button>
         <button class="btn i-out sm logout" (click)="auth.logout()">Logout</button>
       </header>
-      <section class="content"><router-outlet /></section>
+      <section class="content">
+        <router-outlet />
+        <footer class="app-foot">
+          <span>Designed &amp; Developed by</span>
+          <a href="https://vidhainilam.com" target="_blank" rel="noopener" title="vidhainilam.com"
+            ><img
+              class="vn-grow"
+              src="vidhainilam-logo.svg"
+              alt="Vidhai Nilam"
+              width="110"
+              height="24"
+          /></a>
+        </footer>
+      </section>
       <nav class="tabbar">
         @for (n of tabs(); track n.path) {
           <a [routerLink]="n.path" routerLinkActive="active"
@@ -131,14 +140,48 @@ const NAV: NavItem[] = [
             >{{ n.short || n.label }}</a
           >
         }
-        <a (click)="menu.set(true)"><span class="ic emo">🧩</span>More</a>
+        <a (click)="more.set(true)" [class.active]="more()"><span class="ic emo">🧩</span>More</a>
       </nav>
+      @if (more()) {
+        <div class="more-bg" (click)="more.set(false)">
+          <div
+            class="more-sheet"
+            (click)="$event.stopPropagation()"
+            role="dialog"
+            aria-label="More"
+          >
+            <span class="grab"></span>
+            <div class="more-grid">
+              @for (n of moreLinks(); track n.path) {
+                <a [routerLink]="n.path" routerLinkActive="on" (click)="more.set(false)"
+                  ><span class="mi">{{ n.emoji }}</span
+                  >{{ n.label }}</a
+                >
+              }
+              <a (click)="auth.logout()" class="out"><span class="mi">🚪</span>Logout</a>
+            </div>
+            <div class="more-theme" role="group" aria-label="Theme">
+              @for (t of themes; track t.k) {
+                <button type="button" [class.on]="theme() === t.k" (click)="setTheme(t.k)">
+                  {{ t.i }} {{ t.l }}
+                </button>
+              }
+            </div>
+          </div>
+        </div>
+      }
     </main>
   </div>`,
 })
 export class Shell {
   auth = inject(Auth);
   menu = signal(false);
+  /** Phone "More" bottom sheet (no side menu on phones). */
+  more = signal(false);
+  moreLinks = computed(() => {
+    const shown = new Set(this.tabs().map((t) => t.path));
+    return this.nav().filter((n) => !shown.has(n.path));
+  });
   themes = [
     { k: 'light', l: 'Light', i: '☀' },
     { k: 'white', l: 'White', i: '◻' },

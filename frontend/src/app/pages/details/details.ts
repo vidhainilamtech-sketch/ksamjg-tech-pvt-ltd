@@ -73,6 +73,16 @@ export const DETAIL_TABS: {
     icon: '🛡️',
     bg: '#e0f2fe',
   },
+  {
+    path: 'enquiries',
+    c1: '#f43f5e',
+    c2: '#e11d48',
+    label: 'Enquiries',
+    perm: 'users',
+    desc: 'Website messages',
+    icon: '📨',
+    bg: '#ffe4e6',
+  },
 ];
 
 @Component({

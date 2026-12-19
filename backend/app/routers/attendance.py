@@ -5,7 +5,7 @@ from sqlalchemy import select, or_
 from sqlalchemy.orm import Session
 from ..auth import require
 from ..database import get_db
-from ..models import Attendance, Employee, Station, Shift, User
+from ..models import Attendance, Employee, Station, Shift, User, Holiday
 from ..pagination import paginate
 from .. import schemas
 
@@ -62,6 +62,7 @@ def register(month: str, q: str = "", sort: str = "name", order: str = "asc", pa
     return {
         "days": [d.isoformat() for d in days],
         "today": date.today().isoformat(),
+        "holidays": {h.date.isoformat(): h.name for h in db.scalars(select(Holiday).where(Holiday.date.between(start, end))).all()},
         "items": [{"id": e.id, "emp_code": e.emp_code, "name": e.name, "designation_name": e.designation_name,
                    "per_day_salary": e.per_day_salary, "salary_type": e.salary_type,
                    "status": e.status, "marks": marks[e.id],

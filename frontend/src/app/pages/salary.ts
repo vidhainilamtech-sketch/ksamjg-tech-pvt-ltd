@@ -19,39 +19,41 @@ const isoD = (d: Date) =>
   imports: [DataTable, FormsModule, ExportMenu, Pick],
   template: ` <div class="head"><h2>Salary</h2></div>
 
-    <div class="card paybar">
-      <div class="row1">
-        <div class="dates">
-          <label
-            >From<input
-              type="date"
-              [ngModel]="dFrom()"
-              (ngModelChange)="dFrom.set($event)"
-              [max]="dTo()"
-          /></label>
-          <label
-            >To<input
-              type="date"
-              [ngModel]="dTo()"
-              (ngModelChange)="dTo.set($event)"
-              [min]="dFrom()"
-          /></label>
-          <span class="days-pill">{{ draftDays() }} days</span>
-          <button
-            type="button"
-            class="btn primary go"
-            (click)="go()"
-            [disabled]="busy() || draftDays() < 1"
-            title="Show salary for these dates (works it out from attendance)"
-          >
-            {{ busy() ? '⏳ Loading…' : '🚀 Go' }}
-          </button>
-        </div>
-        <span class="grow"></span>
-        <div class="tools">
-          <button type="button" class="btn adv-btn" (click)="openAdv()">💵 Advances</button>
-          <app-export-menu [sheet]="true" (chosen)="export($event)" (sheetChosen)="sheet($event)" />
-        </div>
+    <div class="card paybar fbar">
+      <div class="fscroll">
+        <label class="dl"
+          ><span>From</span
+          ><input
+            type="date"
+            [ngModel]="dFrom()"
+            (ngModelChange)="dFrom.set($event)"
+            [max]="dTo()"
+            aria-label="From date"
+        /></label>
+        <label class="dl"
+          ><span>To</span
+          ><input
+            type="date"
+            [ngModel]="dTo()"
+            (ngModelChange)="dTo.set($event)"
+            [min]="dFrom()"
+            aria-label="To date"
+        /></label>
+        <span class="days-pill">{{ draftDays() }} days</span>
+        <button
+          type="button"
+          class="btn primary go"
+          (click)="go()"
+          [disabled]="busy() || draftDays() < 1"
+          title="Show salary for these dates (works it out from attendance)"
+        >
+          {{ busy() ? '⏳' : '🚀 Go' }}
+        </button>
+        <button type="button" class="btn adv-btn" (click)="openAdv()">💵 Advances</button>
+      </div>
+      <span class="swipe-hint" aria-hidden="true">→</span>
+      <div class="fend">
+        <app-export-menu [sheet]="true" (chosen)="export($event)" (sheetChosen)="sheet($event)" />
       </div>
     </div>
     @if (msg()) {
@@ -376,7 +378,31 @@ const isoD = (d: Date) =>
       }
 
       .paybar {
-        padding: 0.9rem 1rem;
+        padding: 0.7rem 0.9rem;
+        align-items: flex-end;
+      }
+      .paybar .fscroll {
+        align-items: flex-end;
+      }
+      .dl {
+        display: flex;
+        flex-direction: column;
+        gap: 0.2rem;
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--muted);
+      }
+      @media (max-width: 640px) {
+        .paybar {
+          padding: 0.5rem 0.6rem;
+          margin-bottom: 0.6rem;
+        }
+        .dl span {
+          display: none;
+        }
+        .dl input {
+          width: 128px;
+        }
       }
       .tools {
         display: flex;

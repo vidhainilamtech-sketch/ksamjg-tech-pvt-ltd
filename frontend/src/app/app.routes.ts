@@ -79,6 +79,12 @@ export const routes: Routes = [
             canActivate: [permGuard('roles')],
             loadComponent: () => import('./pages/details/roles').then((m) => m.Roles),
           },
+          {
+            path: 'enquiries',
+            title: 'Enquiries | KSAMJG',
+            canActivate: [permGuard('users')],
+            loadComponent: () => import('./pages/details/enquiries').then((m) => m.Enquiries),
+          },
         ],
       },
       {

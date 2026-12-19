@@ -182,6 +182,8 @@ def month_sheet(year: int | None = None, month: int | None = Query(None, ge=1, l
                                     .outerjoin(Shift, Attendance.shift_id == Shift.id)
                                     .where(Attendance.date.between(start, end))).all():
         present.setdefault(emp_id, {})[d] = "AB" if ab else ("HD" if hd else "P")
+    from ..models import Holiday
+    hols = {h for (h,) in db.execute(select(Holiday.date).where(Holiday.date.between(start, end))).all()}
     _, monthly = _monthly(db, start, end)
     by_code = {r["emp_code"]: r for r in monthly}
     rows = []
@@ -190,7 +192,7 @@ def month_sheet(year: int | None = None, month: int | None = Query(None, ge=1, l
         if not r:
             continue
         marks = present.get(e.id, {})
-        days = [marks[d] if d in marks else ("AB" if d <= today else "-") for d in dates]
+        days = [marks[d] if d in marks else ("H" if d in hols else ("AB" if d <= today else "-")) for d in dates]
         rows.append({"name": e.name, "designation": r["designation"], "salary_type": e.salary_type,
                      "rate": e.monthly_salary if e.salary_type == "monthly" else e.per_day_salary,
                      "days": days, "worked": r["days"], "extra": r["extra"], "total": r["earned"]})

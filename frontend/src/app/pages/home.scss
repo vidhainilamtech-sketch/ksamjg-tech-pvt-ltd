@@ -895,3 +895,185 @@ p {
 .nav > * {
   min-width: 0;
 }
+
+/* ---------- Enquiry ---------- */
+.enq {
+  background: linear-gradient(180deg, #f8fafc, #eef2ff);
+}
+.enq-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 2.5rem;
+  align-items: start;
+}
+.enq-points {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+.enq-form {
+  display: grid;
+  gap: 0.8rem;
+  background: #fff;
+  padding: 1.4rem;
+  border-radius: 18px;
+  box-shadow: 0 20px 50px -24px #1e3a8a55;
+}
+.enq-form .two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8rem;
+}
+.enq-form label {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #334155;
+}
+.enq-form input,
+.enq-form textarea {
+  font: inherit;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #fff;
+  color: #0f172a;
+}
+.enq-form input:focus,
+.enq-form textarea:focus {
+  outline: 2px solid #3b82f6;
+  border-color: transparent;
+}
+.enq-form .hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+}
+.enq-form button {
+  justify-self: start;
+  border: 0;
+  cursor: pointer;
+}
+.enq-msg {
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: 10px;
+  background: #ecfdf5;
+  color: #047857;
+  font-weight: 600;
+}
+.enq-msg.err {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+@media (max-width: 760px) {
+  .enq-grid,
+  .enq-form .two {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- "Hi!" robot contact button ---------- */
+.bot {
+  position: fixed;
+  right: 1.1rem;
+  bottom: 1.1rem;
+  z-index: 50;
+  display: grid;
+  justify-items: end;
+  gap: 0.6rem;
+}
+.bot-btn {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 0;
+  cursor: pointer;
+  font-size: 1.9rem;
+  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  color: #fff;
+  box-shadow: 0 14px 30px -10px #4f46e5aa;
+  animation: bot-bob 2.6s ease-in-out infinite;
+}
+.bot-hi {
+  position: absolute;
+  right: 64px;
+  top: 12px;
+  background: #fff;
+  color: #1e293b;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  box-shadow: 0 6px 16px -8px #0f172a66;
+  white-space: nowrap;
+}
+.bot.open .bot-hi {
+  display: none;
+}
+.bot-menu {
+  background: #fff;
+  border-radius: 16px;
+  padding: 0.7rem;
+  min-width: 210px;
+  box-shadow: 0 20px 44px -16px #0f172a66;
+  display: grid;
+  gap: 0.35rem;
+  animation: bot-in 0.2s ease-out;
+}
+.bot-menu p {
+  margin: 0.1rem 0.3rem 0.3rem;
+  font-weight: 700;
+  color: #1e293b;
+}
+.bot-menu a {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 10px;
+  text-decoration: none;
+  font-weight: 600;
+  color: #1e293b;
+  cursor: pointer;
+}
+.bot-menu a span {
+  font-size: 1.1rem;
+}
+.bot-menu a.wa {
+  background: #dcfce7;
+  color: #15803d;
+}
+.bot-menu a.call {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+.bot-menu a.mail {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+.bot-menu a.form {
+  background: #ede9fe;
+  color: #6d28d9;
+}
+@keyframes bot-bob {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+@keyframes bot-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bot-btn {
+    animation: none;
+  }
+}

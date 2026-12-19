@@ -16,12 +16,13 @@
     <a (click)="go('services')">Services</a>
     <a (click)="go('industries')">Industries</a>
     <a (click)="go('why')">Why Us</a>
+    <a (click)="go('enquiry')">Enquiry</a>
     <a (click)="go('contact')">Contact</a>
     <a
       class="user-btn"
       [routerLink]="auth.loggedIn() ? '/dashboard' : '/login'"
-      [attr.aria-label]="auth.loggedIn() ? 'Open dashboard' : 'Login'"
-      [title]="auth.loggedIn() ? 'Dashboard' : 'Login'"
+      [attr.aria-label]="auth.loggedIn() ? 'Open dashboard' : 'Staff login (employees only)'"
+      [title]="auth.loggedIn() ? 'Dashboard' : 'Staff login – for KSAMJG employees only'"
     >
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <circle cx="12" cy="8" r="4" />
@@ -254,7 +255,103 @@
       </div>
     </div>
   </section>
+  <section id="enquiry" class="sec enq">
+    <div class="wrap enq-grid">
+      <div reveal>
+        <p class="eyebrow">Work with us</p>
+        <h2>Have an upcoming project?</h2>
+        <p class="muted">
+          Tell us about your CCTV, AFC, PIDS, networking or software requirement. Our team will get
+          back to you within one working day.
+        </p>
+        <ul class="enq-points">
+          <li>✅ Free site survey &amp; consultation</li>
+          <li>✅ End-to-end design, supply &amp; commissioning</li>
+          <li>✅ 24/7 maintenance &amp; support</li>
+        </ul>
+      </div>
+      <form class="enq-form" reveal (submit)="sendEnquiry($event)" #ef>
+        <div class="two">
+          <label
+            >Your name *<input
+              name="name"
+              required
+              minlength="2"
+              maxlength="120"
+              autocomplete="name"
+          /></label>
+          <label>Company<input name="company" maxlength="120" autocomplete="organization" /></label>
+        </div>
+        <div class="two">
+          <label
+            >Phone<input
+              name="phone"
+              type="tel"
+              maxlength="20"
+              pattern="[0-9+\-\s]{7,20}"
+              autocomplete="tel"
+          /></label>
+          <label
+            >Email<input name="email" type="email" maxlength="120" autocomplete="email"
+          /></label>
+        </div>
+        <label
+          >Project details *<textarea
+            name="message"
+            rows="4"
+            required
+            minlength="5"
+            maxlength="3000"
+            placeholder="e.g. CCTV for 12 metro stations, AFC gates maintenance…"
+          ></textarea>
+        </label>
+        <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        @if (enqMsg()) {
+          <p class="enq-msg" [class.err]="enqErr()" role="status">{{ enqMsg() }}</p>
+        }
+        <button class="btn-p" type="submit" [disabled]="enqBusy()">
+          {{ enqBusy() ? 'Sending…' : 'Send enquiry' }} <span>→</span>
+        </button>
+      </form>
+    </div>
+  </section>
 </main>
+
+<div class="bot" [class.open]="bot()">
+  @if (bot()) {
+    <div class="bot-menu" role="menu">
+      <p>Hi! 👋 How can we help?</p>
+      @if (contact.whatsapp) {
+        <a
+          role="menuitem"
+          class="wa"
+          [href]="'https://wa.me/' + contact.whatsapp + '?text=' + waText"
+          target="_blank"
+          rel="noopener"
+          ><span>💬</span>WhatsApp</a
+        >
+      }
+      @if (contact.phone) {
+        <a role="menuitem" class="call" [href]="'tel:' + contact.phone"><span>📞</span>Call us</a>
+      }
+      <a role="menuitem" class="mail" [href]="'mailto:' + contact.email + '?subject=Enquiry'"
+        ><span>✉️</span>Gmail</a
+      >
+      <a role="menuitem" class="form" (click)="bot.set(false); go('enquiry')"
+        ><span>📝</span>Enquiry form</a
+      >
+    </div>
+  }
+  <button
+    type="button"
+    class="bot-btn"
+    (click)="bot.set(!bot())"
+    [attr.aria-expanded]="bot()"
+    aria-label="Contact us"
+  >
+    <span class="bot-hi">Hi!</span>{{ bot() ? '✕' : '🤖' }}
+  </button>
+</div>
 
 <footer id="contact" class="foot">
   <div class="wrap fgrid">
@@ -284,7 +381,7 @@
       <ul>
         <li><a href="mailto:sales@ksamjg.com">sales&#64;ksamjg.com</a></li>
         <li><a href="mailto:ksamjg91@gmail.com">ksamjg91&#64;gmail.com</a></li>
-        <li><a routerLink="/login">Login</a></li>
+        <li><a routerLink="/login">Staff login (employees only)</a></li>
       </ul>
     </div>
   </div>

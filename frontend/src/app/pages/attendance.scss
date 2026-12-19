@@ -382,3 +382,103 @@ html[data-theme='dark'] .present-box.absent.on {
     display: none;
   }
 }
+
+/* Compact 4-way status: Present / Half / Absent / Clear */
+.seg4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--seg-bg, #eef1f6);
+}
+.s4 {
+  position: relative;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  padding: 0.45rem 0.2rem;
+  border-radius: 9px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text2);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+.s4 input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.s4 i {
+  font-style: normal;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.72rem;
+  background: #cbd5e1;
+  color: #fff;
+}
+.s4.on {
+  background: var(--card);
+  box-shadow: 0 2px 8px -3px #0f172a44;
+}
+.s4.present.on i {
+  background: #16a34a;
+}
+.s4.half.on i {
+  background: #f59e0b;
+}
+.s4.absent.on i {
+  background: #dc2626;
+}
+.s4.clear.on i {
+  background: #64748b;
+}
+.s4.present.on {
+  color: #15803d;
+}
+.s4.half.on {
+  color: #b45309;
+}
+.s4.absent.on {
+  color: #b91c1c;
+}
+.s4:has(input:focus-visible) {
+  outline: 2px solid var(--brand);
+}
+/* Holidays: whole column grey with H */
+th.day.clk {
+  cursor: pointer;
+}
+th.day.clk:hover {
+  background: var(--brand-50);
+}
+th.day.hol,
+td.cell.hol {
+  background: #e5e7eb !important;
+}
+th.day.hol small {
+  color: #475569;
+  font-weight: 800;
+}
+.hday {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: #9ca3af;
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.75rem;
+}
+html[data-theme='dark'] th.day.hol,
+html[data-theme='dark'] td.cell.hol {
+  background: #334155 !important;
+}

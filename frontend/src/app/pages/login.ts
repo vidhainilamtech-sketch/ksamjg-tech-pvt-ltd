@@ -10,6 +10,12 @@ import { Auth, errMsg } from '../core/auth';
     <form class="card login" (ngSubmit)="submit()">
       <img class="login-logo" src="logo.png" alt="KSAMJG logo" />
       <h1>KSAMJG TECHNOLOGIES<br /><small>PRIVATE LIMITED</small></h1>
+      <p
+        class="muted"
+        style="text-align:center;font-size:.8rem;font-weight:600;margin:-.2rem 0 .6rem"
+      >
+        🔒 Staff login – for KSAMJG employees only
+      </p>
       <p class="muted">Employee Management &amp; Attendance System</p>
       <label
         >Username<input name="u" [(ngModel)]="username" required autocomplete="username" autofocus

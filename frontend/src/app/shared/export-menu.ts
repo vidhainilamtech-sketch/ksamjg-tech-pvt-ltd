@@ -17,7 +17,7 @@ import { ExportFormat } from './export';
         <button type="button" role="menuitem" (click)="pick('pdf')">📄 PDF</button>
         <button type="button" role="menuitem" (click)="pick('word')">📝 Word</button>
         @if (sheet()) {
-          <small class="xm-h">📅 Day-wise sheet</small>
+          <small class="xm-h day">📅 Day-wise sheet</small>
           <button type="button" role="menuitem" (click)="pickSheet('excel')">📊 Excel</button>
           <button type="button" role="menuitem" (click)="pickSheet('pdf')">📄 PDF</button>
           <button type="button" role="menuitem" (click)="pickSheet('word')">📝 Word</button>
@@ -55,12 +55,20 @@ import { ExportFormat } from './export';
       }
       .xm-h {
         display: block;
-        padding: 0.45rem 0.7rem 0.2rem;
+        margin: 0.15rem 0 0.15rem;
+        border-radius: 7px;
+        background: linear-gradient(90deg, #eef2ff, #f5f3ff);
+        color: #4f46e5 !important;
+        padding: 0.4rem 0.7rem;
         font-size: 0.68rem;
         font-weight: 700;
         letter-spacing: 0.04em;
         text-transform: uppercase;
         color: var(--muted);
+      }
+      .xm-h.day {
+        background: linear-gradient(90deg, #ecfdf5, #f0fdfa);
+        color: #047857 !important;
       }
       .xm-h + button {
         margin-top: 0;

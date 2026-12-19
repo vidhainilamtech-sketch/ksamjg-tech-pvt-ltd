@@ -68,8 +68,6 @@ def list_logs(q: str = "", date_from: date | None = None, date_to: date | None =
 def _apply(w: WorkLog, body: schemas.WorkLogIn, user: User, db: Session):
     if body.date > date.today():
         raise HTTPException(400, "Work done cannot be reported for a future date")
-    if not body.all_stations and not body.station_ids:
-        raise HTTPException(400, "Choose at least one station (or All stations)")
     valid = {s for (s,) in db.execute(select(Station.id).where(Station.id.in_(body.station_ids))).all()}
     if set(body.station_ids) - valid:
         raise HTTPException(400, "Choose valid stations")

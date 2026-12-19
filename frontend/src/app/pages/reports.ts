@@ -73,6 +73,7 @@ type Tab = 'summary' | 'work' | 'employee';
           </button>
         }
       </div>
+      <span class="swipe-hint" aria-hidden="true">→</span>
       <div class="fend">
         <app-export-menu
           [sheet]="tab() === 'summary'"
@@ -197,8 +198,9 @@ type Tab = 'summary' | 'work' | 'employee';
       }
       @media (max-width: 640px) {
         .rtabs {
-          margin: 0 -0.9rem 0.7rem;
-          padding: 2px 0.9rem 8px;
+          margin: 0 0 0.7rem;
+          padding: 4px 4px 8px;
+          scroll-padding-inline: 4px;
         }
       }
       :host ::ng-deep td .wrap-text {

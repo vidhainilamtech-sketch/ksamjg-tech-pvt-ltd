@@ -187,6 +187,15 @@ interface Dash {
       .mr > * {
         flex: 0 0 auto;
       }
+      @media (max-width: 640px) {
+        .sec-row .sec {
+          flex-basis: 100%;
+        }
+        .sec-row .mr {
+          flex: 1;
+          min-width: 0;
+        }
+      }
       .mr input {
         width: 140px;
         min-height: 34px;
@@ -741,6 +750,9 @@ interface Dash {
             </button>
           }
         </div>
+        @if (mCustom()) {
+          <span class="swipe-hint" aria-hidden="true">→</span>
+        }
       </div>
       <div class="kpis">
         <div class="kpi k1 rise">
@@ -994,14 +1006,13 @@ export class Dashboard {
   // Trend range: 7 days, 30 days, this month, 3 months or custom dates.
   today = iso(new Date());
   ranges = [
-    { key: '7d', label: '7 days' },
-    { key: '30d', label: '30 days' },
     { key: '1m', label: 'This month' },
+    { key: '7d', label: '7 days' },
     { key: '3m', label: '3 months' },
     { key: 'custom', label: 'Custom' },
   ] as const;
-  range = signal<'7d' | '30d' | '1m' | '3m' | 'custom'>('7d');
-  from = signal(iso(addDays(new Date(), -6)));
+  range = signal<'7d' | '30d' | '1m' | '3m' | 'custom'>('1m');
+  from = signal(iso(new Date(new Date().getFullYear(), new Date().getMonth(), 1)));
   to = signal(this.today);
   trend = signal<{ date: string; present: number }[]>([]);
   grouped = computed(() => this.trend().length > 31);

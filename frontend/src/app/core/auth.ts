@@ -143,7 +143,7 @@ export const notifyInterceptor: HttpInterceptorFn = (req, next) => {
   const toast = inject(Toast);
   const write =
     ['POST', 'PUT', 'DELETE'].includes(req.method) &&
-    !/\/auth\/|\/generate|\/documents\//.test(req.url);
+    !/\/auth\/|\/generate|\/documents\/|\/enquiries$/.test(req.url);
   return next(req).pipe(
     tap((ev) => {
       if (ev.type !== HttpEventType.Response) return;

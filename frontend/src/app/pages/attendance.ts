@@ -25,6 +25,7 @@ interface RegRow {
 interface Register {
   days: string[];
   today: string;
+  holidays: Record<string, string>;
   items: RegRow[];
   total: number;
   page: number;
@@ -61,7 +62,8 @@ const ym = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).pa
         />
         <span class="muted legend"
           ><span class="tick">✓</span> present · <span class="tick hd">½</span> half day ·
-          <span class="tick ab">✗</span> absent · <span class="dash">–</span> not marked</span
+          <span class="tick ab">✗</span> absent · <span class="hday">H</span> holiday (tap a date) ·
+          <span class="dash">–</span> not marked</span
         >
       </div>
 
@@ -83,8 +85,16 @@ const ym = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).pa
               </th>
               <th class="tot">Days</th>
               @for (d of reg()?.days ?? []; track d) {
-                <th class="day" [class.today]="d === reg()?.today" [class.sun]="isSun(d)">
-                  <b>{{ +d.slice(8) }}</b><small>{{ wd(d) }}</small>
+                <th
+                  class="day"
+                  [class.today]="d === reg()?.today"
+                  [class.sun]="isSun(d)"
+                  [class.hol]="reg()?.holidays?.[d]"
+                  [class.clk]="!auth.readOnly()"
+                  (click)="openHoliday(d)"
+                  [title]="reg()?.holidays?.[d] || 'Tap to set holiday'"
+                >
+                  <b>{{ +d.slice(8) }}</b><small>{{ reg()?.holidays?.[d] ? 'H' : wd(d) }}</small>
                 </th>
               }
             </tr>
@@ -105,6 +115,7 @@ const ym = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).pa
                     class="cell"
                     [class.future]="d > reg()!.today"
                     [class.today]="d === reg()!.today"
+                    [class.hol]="reg()!.holidays[d]"
                   >
                     <button
                       type="button"
@@ -133,6 +144,8 @@ const ym = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).pa
                           [class.ab]="m.absent"
                           >{{ m.absent ? '✗' : m.half_day ? '½' : '✓' }}</span
                         >
+                      } @else if (reg()!.holidays[d]) {
+                        <span class="hday">H</span>
                       } @else {
                         <span class="dash">–</span>
                       }
@@ -202,6 +215,7 @@ const ym = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).pa
           </select>
           <app-range (changed)="setRecRange($event)" />
         </div>
+        <span class="swipe-hint" aria-hidden="true">→</span>
         <div class="fend"><app-export-menu (chosen)="exportRecords($event)" /></div>
       </div>
       <app-data-table
@@ -228,6 +242,35 @@ const ym = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).pa
       </app-data-table>
     }
 
+    @if (hol(); as h) {
+      <div class="modal-bg" (click)="hol.set(null)">
+        <div class="card modal sm hol-pop" (click)="$event.stopPropagation()">
+          <button type="button" class="m-x" (click)="hol.set(null)" aria-label="Close">✕</button>
+          <h3>🏖️ {{ dmy(h.date) }}</h3>
+          @if (h.isHol) {
+            <p class="muted">
+              This day is a holiday: <b>{{ h.name }}</b>
+            </p>
+          } @else {
+            <label
+              >Holiday name<input [(ngModel)]="h.name" maxlength="80" placeholder="Holiday"
+            /></label>
+          }
+          <div class="row end">
+            <button type="button" class="btn" (click)="hol.set(null)">Cancel</button>
+            @if (h.isHol) {
+              <button type="button" class="btn danger" (click)="saveHoliday(false)">
+                Remove holiday
+              </button>
+            } @else {
+              <button type="button" class="btn primary" (click)="saveHoliday(true)">
+                Set holiday
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+    }
     @if (mark(); as f) {
       <div class="modal-bg" (click)="mark.set(null)">
         <form
@@ -249,22 +292,15 @@ const ym = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).pa
           <p class="who-line">
             <b>{{ f.name }}</b> <span class="muted">· {{ f.emp_code }} · {{ dmy(f.date) }}</span>
           </p>
-          <div class="pr-row" role="radiogroup" aria-label="Attendance status">
+          <div class="seg4" role="radiogroup" aria-label="Attendance status">
             @for (o of statusOpts; track o.v) {
-              <label class="present-box {{ o.v }}" [class.on]="f.status === o.v">
-                <input type="radio" name="status" [value]="o.v" [(ngModel)]="f.status" /><span
-                  class="pb"
-                  aria-hidden="true"
-                  >{{ o.icon }}</span
-                >
-                <span class="pt"
-                  ><b>{{ o.label }}</b
-                  ><small>{{ o.hint }}</small></span
-                ></label
-              >
+              <label class="s4 {{ o.v }}" [class.on]="f.status === o.v" [title]="o.hint">
+                <input type="radio" name="status" [value]="o.v" [(ngModel)]="f.status" />
+                <i aria-hidden="true">{{ o.icon }}</i>{{ o.label }}
+              </label>
             }
           </div>
-          @if (f.status !== 'absent') {
+          @if (f.status === 'present' || f.status === 'half') {
             <div class="row two">
               <label class="grow"
                 >Station <small class="opt">optional</small
@@ -332,9 +368,6 @@ const ym = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).pa
             <div class="alert err">{{ err() }}</div>
           }
           <div class="row end">
-            @if (f.id) {
-              <button type="button" class="btn i-del danger" (click)="unmark(f)">Clear mark</button>
-            }
             <span class="grow"></span>
             <button type="button" class="btn" (click)="mark.set(null)">Cancel</button>
             <button class="btn primary" [disabled]="fm.invalid || saving()">Save</button>
@@ -502,7 +535,25 @@ export class AttendancePage {
     { v: 'present', icon: '✓', label: 'Present', hint: 'Full day' },
     { v: 'half', icon: '½', label: 'Half day', hint: '½ pay' },
     { v: 'absent', icon: '✗', label: 'Absent', hint: 'No pay' },
+    { v: 'clear', icon: '–', label: 'Clear', hint: 'Not marked (default)' },
   ];
+  hol = signal<{ date: string; name: string; isHol: boolean } | null>(null);
+  openHoliday(d: string) {
+    if (this.auth.readOnly()) return;
+    const n = this.reg()?.holidays?.[d];
+    this.hol.set({ date: d, name: n || 'Holiday', isHol: !!n });
+  }
+  saveHoliday(on: boolean) {
+    const h = this.hol();
+    if (!h) return;
+    const req = on
+      ? this.api.post('/holidays', { date: h.date, name: h.name || 'Holiday' })
+      : this.api.delete(`/holidays/${h.date}`);
+    req.subscribe(() => {
+      this.hol.set(null);
+      this.load();
+    });
+  }
   payFor(f: any) {
     return f.per_day_salary * (f.status === 'half' ? 0.5 : 1) + (+f.extra_amount || 0);
   }
@@ -551,6 +602,11 @@ export class AttendancePage {
 
   save() {
     const f = this.mark();
+    if (f.status === 'clear') {
+      // back to the default "–" (not marked)
+      if (!f.id) return this.mark.set(null);
+      return this.unmark(f, false);
+    }
     this.saving.set(true);
     this.api
       .post('/attendance', {
@@ -576,8 +632,8 @@ export class AttendancePage {
         },
       });
   }
-  unmark(f: any) {
-    if (!confirm(`Remove ${f.name}'s attendance on ${dmy(f.date)}?`)) return;
+  unmark(f: any, ask = true) {
+    if (ask && !confirm(`Remove ${f.name}'s attendance on ${dmy(f.date)}?`)) return;
     this.api.delete(`/attendance/${f.id}`).subscribe({
       next: () => {
         this.mark.set(null);

@@ -41,6 +41,7 @@ const PAGES = [
   '/details/employees',
   '/details/users',
   '/details/roles',
+  '/details/enquiries',
   '/work-done',
   '/salary',
   '/reports',
@@ -48,6 +49,7 @@ const PAGES = [
 ];
 
 test('every admin page opens without errors and fits the screen', async ({ page }) => {
+  test.setTimeout(180_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await login(page);

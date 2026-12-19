@@ -86,7 +86,11 @@ export interface Column {
                 @if (loading()) {
                   <span class="bf-loader sm"><i class="l"></i><i class="r"></i></span>
                 } @else {
-                  No records found
+                  <div class="empty-state">
+                    <span class="es-emo" aria-hidden="true">🗂️</span>
+                    <b>No records found</b>
+                    <small>Try another date, filter or search.</small>
+                  </div>
                 }
               </td>
             </tr>
@@ -94,7 +98,7 @@ export interface Column {
         </tbody>
       </table>
     </div>
-    <div class="pager">
+    <div class="pager" [hidden]="!total()">
       <span class="muted">{{ from() }}–{{ to() }} of {{ total() }}</span>
       <label class="muted rows"
         >Rows

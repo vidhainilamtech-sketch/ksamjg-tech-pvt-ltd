@@ -1,7 +1,8 @@
 import { Component, HostListener, OnInit, inject, signal } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
-import { Auth } from '../core/auth';
+import { Auth, errMsg } from '../core/auth';
+import { Api } from '../core/api';
 import { Reveal } from '../shared/reveal';
 
 const ICON: Record<string, string> = {
@@ -31,7 +32,41 @@ const ICON: Record<string, string> = {
 })
 export class Home implements OnInit {
   auth = inject(Auth);
+  private api = inject(Api);
   private title = inject(Title);
+  /** Contact options for the "Hi!" robot button. Fill whatsapp/phone (with country code, digits only). */
+  contact = { whatsapp: '', phone: '', email: 'ksamjg91@gmail.com' };
+  waText = encodeURIComponent('Hello KSAMJG, I would like to know more about your services.');
+  bot = signal(false);
+  enqBusy = signal(false);
+  enqMsg = signal('');
+  enqErr = signal(false);
+  sendEnquiry(ev: Event) {
+    ev.preventDefault();
+    const f = ev.target as HTMLFormElement;
+    if (!f.reportValidity()) return;
+    const d = Object.fromEntries(new FormData(f)) as Record<string, string>;
+    if (!d['phone'] && !d['email']) {
+      this.enqErr.set(true);
+      this.enqMsg.set('Please give a phone number or an email so we can reply.');
+      return;
+    }
+    this.enqBusy.set(true);
+    this.enqMsg.set('');
+    this.api.post('/enquiries', d).subscribe({
+      next: () => {
+        this.enqBusy.set(false);
+        this.enqErr.set(false);
+        this.enqMsg.set('🎉 Thank you! We received your enquiry and will contact you soon.');
+        f.reset();
+      },
+      error: (e) => {
+        this.enqBusy.set(false);
+        this.enqErr.set(true);
+        this.enqMsg.set(errMsg(e));
+      },
+    });
+  }
   private meta = inject(Meta);
   scrolled = signal(false);
   menu = signal(false);

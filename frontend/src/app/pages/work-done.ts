@@ -24,27 +24,29 @@ interface Opt {
   imports: [FormsModule, DataTable, RangePicker, ExportMenu, Pick],
   template: ` <div class="head">
       <h2>Work Done</h2>
-      <button class="btn i-add primary" (click)="open()">Add Work Done</button>
+      <button class="btn i-add primary sm add-sm" (click)="open()">Add Work Done</button>
     </div>
-    <div class="filters">
-      <input
-        class="search"
-        placeholder="Search work or employee…"
-        [ngModel]="q"
-        (ngModelChange)="search($event)"
-      />
-      <select
-        [ngModel]="station"
-        (ngModelChange)="station = $event; list.setFilter({ station_id: $event })"
-      >
-        <option value="">All stations</option>
-        @for (s of stations(); track s.id) {
-          <option [value]="s.id">{{ s.name }} ({{ s.code }})</option>
-        }
-      </select>
-      <app-range (changed)="setRange($event)" />
-      <span class="grow"></span>
-      <app-export-menu (chosen)="export($event)" />
+    <div class="fbar">
+      <div class="fscroll">
+        <input
+          class="search"
+          placeholder="Search work or employee…"
+          [ngModel]="q"
+          (ngModelChange)="search($event)"
+        />
+        <select
+          [ngModel]="station"
+          (ngModelChange)="station = $event; list.setFilter({ station_id: $event })"
+        >
+          <option value="">All stations</option>
+          @for (s of stations(); track s.id) {
+            <option [value]="s.id">{{ s.name }} ({{ s.code }})</option>
+          }
+        </select>
+        <app-range [noQuarterOnPhone]="true" (changed)="setRange($event)" />
+      </div>
+      <span class="swipe-hint" aria-hidden="true">→</span>
+      <div class="fend"><app-export-menu (chosen)="export($event)" /></div>
     </div>
     <app-data-table
       [columns]="cols"
@@ -111,46 +113,10 @@ interface Opt {
               /></label>
             }
           </div>
-          <div class="st-pick">
-            <div class="st-head">
-              <b>Station(s) *</b>
-              <label class="chk all"
-                ><input type="checkbox" name="all" [(ngModel)]="f.all_stations" /> All
-                stations</label
-              >
-            </div>
-            @if (!f.all_stations) {
-              <app-pick
-                name="stadd"
-                [ngModel]="null"
-                (ngModelChange)="addStationId(f, $event)"
-                [options]="stOpts(f)"
-                [keepValue]="false"
-                [clearable]="false"
-                [placeholder]="
-                  f.station_ids.length ? '+ Add another station' : 'Search & choose station'
-                "
-              />
-              @if (f.station_ids.length) {
-                <div class="st-list">
-                  @for (id of f.station_ids; track id) {
-                    <span class="st on"
-                      >{{ stName(id) }}
-                      <button
-                        type="button"
-                        class="x"
-                        (click)="toggleStation(f, id)"
-                        title="Remove"
-                        aria-label="Remove"
-                      >
-                        ✕
-                      </button></span
-                    >
-                  }
-                </div>
-              }
-            }
-          </div>
+          <label
+            >Station <small class="opt">optional</small
+            ><app-pick name="st" [(ngModel)]="f.st" [options]="stChoices()" placeholder="— None —"
+          /></label>
           <label
             >What was done today? *<textarea
               name="content"
@@ -167,12 +133,7 @@ interface Opt {
           }
           <div class="row end">
             <button type="button" class="btn" (click)="form.set(null)">Cancel</button>
-            <button
-              class="btn primary"
-              [disabled]="fm.invalid || (!f.all_stations && !f.station_ids.length) || busy()"
-            >
-              Save
-            </button>
+            <button class="btn primary" [disabled]="fm.invalid || busy()">Save</button>
           </div>
         </form>
       </div>
@@ -320,19 +281,23 @@ export class WorkDone {
     this.stq.set('');
     this.form.set(
       w
-        ? { ...w, station_ids: [...w.station_ids] }
+        ? { ...w, st: w.all_stations ? 'all' : (w.station_ids[0] ?? null) }
         : {
             date: this.today,
             employee_id: null,
             content: '',
-            station_ids: [],
-            all_stations: false,
+            st: null,
           },
     );
   }
   empOpts = computed<PickOption[]>(() =>
     this.employees().map((e) => ({ value: e.id, label: e.name, sub: e.designation || e.emp_code })),
   );
+  /** Station choice: none (default) · All stations · one station. */
+  stChoices = computed<PickOption[]>(() => [
+    { value: 'all', label: '🌐 All stations' },
+    ...this.stations().map((s) => ({ value: s.id, label: s.name, sub: s.code })),
+  ]);
   stOpts(f: any): PickOption[] {
     return this.stations()
       .filter((s) => !f.station_ids.includes(s.id))
@@ -362,8 +327,8 @@ export class WorkDone {
       date: f.date,
       employee_id: f.employee_id ?? null,
       content: f.content.trim(),
-      station_ids: f.all_stations ? [] : f.station_ids,
-      all_stations: !!f.all_stations,
+      station_ids: typeof f.st === 'number' ? [f.st] : [],
+      all_stations: f.st === 'all',
     };
     (f.id ? this.api.put(`/worklog/${f.id}`, body) : this.api.post('/worklog', body)).subscribe({
       next: () => {
