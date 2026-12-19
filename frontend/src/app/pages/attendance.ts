@@ -115,7 +115,7 @@ const ym = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).pa
                     class="cell"
                     [class.future]="d > reg()!.today"
                     [class.today]="d === reg()!.today"
-                    [class.hol]="reg()!.holidays[d]"
+                    [class.hol]="reg()!.holidays?.[d]"
                   >
                     <button
                       type="button"
@@ -144,7 +144,7 @@ const ym = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).pa
                           [class.ab]="m.absent"
                           >{{ m.absent ? '✗' : m.half_day ? '½' : '✓' }}</span
                         >
-                      } @else if (reg()!.holidays[d]) {
+                      } @else if (reg()!.holidays?.[d]) {
                         <span class="hday">H</span>
                       } @else {
                         <span class="dash">–</span>

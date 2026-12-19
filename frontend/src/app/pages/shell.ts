@@ -123,14 +123,16 @@ const NAV: NavItem[] = [
         <router-outlet />
         <footer class="app-foot">
           <span>Designed &amp; Developed by</span>
-          <a href="https://vidhainilam.com" target="_blank" rel="noopener" title="vidhainilam.com"
-            ><img
-              class="vn-grow"
-              src="vidhainilam-logo.svg"
-              alt="Vidhai Nilam"
-              width="110"
-              height="24"
-          /></a>
+          <a
+            class="vn"
+            href="https://vidhainilam.com"
+            target="_blank"
+            rel="noopener"
+            title="vidhainilam.com"
+            ><img class="vn-grow" src="vidhainilam-mark.svg" alt="" width="26" height="26" /><b
+              ><span class="v1">Vidhai</span><span class="v2">Nilam</span></b
+            ></a
+          >
         </footer>
       </section>
       <nav class="tabbar">

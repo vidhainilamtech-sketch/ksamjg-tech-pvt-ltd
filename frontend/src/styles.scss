@@ -2043,13 +2043,28 @@ td.empty {
   font-size: 0.78rem;
   color: var(--muted);
 }
-.app-foot a {
-  line-height: 0;
+.app-foot a.vn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.app-foot .v1 {
+  color: #1f6f54;
+}
+.app-foot .v2 {
+  color: #c8663f;
+}
+html[data-theme='dark'] .app-foot .v1 {
+  color: #7cc7a0;
 }
 .vn-grow {
-  height: 24px;
-  width: auto;
-  transform-origin: left bottom;
+  width: 26px;
+  height: 26px;
+  transform-origin: center bottom;
   animation: vn-grow 3.2s ease-in-out infinite;
 }
 @keyframes vn-grow {

@@ -98,28 +98,30 @@ export interface Column {
         </tbody>
       </table>
     </div>
-    <div class="pager" [hidden]="!total()">
-      <span class="muted">{{ from() }}–{{ to() }} of {{ total() }}</span>
-      <label class="muted rows"
-        >Rows
-        <select [value]="pageSize()" (change)="pageSizeChange.emit(+$any($event.target).value)">
-          @for (s of [10, 25, 50, 100]; track s) {
-            <option [value]="s" [selected]="s === pageSize()">{{ s }}</option>
-          }
-        </select>
-      </label>
-      <button class="btn sm" [disabled]="page() <= 1" (click)="pageChange.emit(1)">«</button>
-      <button class="btn sm" [disabled]="page() <= 1" (click)="pageChange.emit(page() - 1)">
-        ‹
-      </button>
-      <span>Page {{ page() }} / {{ pages() }}</span>
-      <button class="btn sm" [disabled]="page() >= pages()" (click)="pageChange.emit(page() + 1)">
-        ›
-      </button>
-      <button class="btn sm" [disabled]="page() >= pages()" (click)="pageChange.emit(pages())">
-        »
-      </button>
-    </div>`,
+    @if (total()) {
+      <div class="pager">
+        <span class="muted">{{ from() }}–{{ to() }} of {{ total() }}</span>
+        <label class="muted rows"
+          >Rows
+          <select [value]="pageSize()" (change)="pageSizeChange.emit(+$any($event.target).value)">
+            @for (s of [10, 25, 50, 100]; track s) {
+              <option [value]="s" [selected]="s === pageSize()">{{ s }}</option>
+            }
+          </select>
+        </label>
+        <button class="btn sm" [disabled]="page() <= 1" (click)="pageChange.emit(1)">«</button>
+        <button class="btn sm" [disabled]="page() <= 1" (click)="pageChange.emit(page() - 1)">
+          ‹
+        </button>
+        <span>Page {{ page() }} / {{ pages() }}</span>
+        <button class="btn sm" [disabled]="page() >= pages()" (click)="pageChange.emit(page() + 1)">
+          ›
+        </button>
+        <button class="btn sm" [disabled]="page() >= pages()" (click)="pageChange.emit(pages())">
+          »
+        </button>
+      </div>
+    }`,
 })
 export class DataTable {
   columns = input.required<Column[]>();
