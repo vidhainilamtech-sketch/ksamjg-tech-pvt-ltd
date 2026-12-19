@@ -2,13 +2,14 @@ import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Auth, errMsg } from '../core/auth';
+import { InstallApp } from '../core/install';
 
 @Component({
   selector: 'app-login',
   imports: [FormsModule, RouterLink],
   template: ` <div class="login-bg">
     <form class="card login" (ngSubmit)="submit()">
-      <img class="login-logo" src="logo.png" alt="KSAMJG logo" />
+      <img class="login-logo" src="logo-192.png" alt="KSAMJG logo" />
       <h1>KSAMJG TECHNOLOGIES<br /><small>PRIVATE LIMITED</small></h1>
       <p
         class="muted"
@@ -34,6 +35,11 @@ import { Auth, errMsg } from '../core/auth';
         {{ busy() ? 'Signing in…' : 'Sign in' }}
       </button>
       <a routerLink="/" class="muted back">← Back to website</a>
+      @if (app.available()) {
+        <button type="button" class="btn sm install-app" (click)="app.install()">
+          📲 Install app
+        </button>
+      }
       <p class="foot muted">
         <a class="dev-credit" href="https://vidhainilam.com" target="_blank" rel="noopener"
           >Website designed &amp; developed by
@@ -49,6 +55,7 @@ import { Auth, errMsg } from '../core/auth';
   </div>`,
 })
 export class Login {
+  app = inject(InstallApp);
   private auth = inject(Auth);
   private router = inject(Router);
   username = '';

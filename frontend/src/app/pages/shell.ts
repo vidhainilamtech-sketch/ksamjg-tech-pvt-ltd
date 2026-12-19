@@ -5,6 +5,7 @@ import { filter, map } from 'rxjs';
 import { Auth } from '../core/auth';
 import { EnquiryAlerts } from '../core/alerts';
 import { Backups } from '../core/backup';
+import { InstallApp } from '../core/install';
 import { Perm } from '../core/api';
 
 interface NavItem {
@@ -60,7 +61,9 @@ const NAV: NavItem[] = [
   template: ` <div class="shell" [class.open]="menu()" [class.ro]="auth.readOnly()">
     <aside>
       <div class="brand">
-        <img src="logo.png" alt="" /><span>KSAMJG <small>TECHNOLOGIES PRIVATE LIMITED</small></span>
+        <img src="logo-192.png" alt="" /><span
+          >KSAMJG <small>TECHNOLOGIES PRIVATE LIMITED</small></span
+        >
       </div>
       <nav>
         @for (n of nav(); track n.path) {
@@ -89,7 +92,7 @@ const NAV: NavItem[] = [
     <main>
       <header>
         <button class="icon-btn burger" (click)="menu.set(!menu())" aria-label="Menu">☰</button>
-        <img class="m-logo" src="logo.png" alt="KSAMJG" />
+        <img class="m-logo" src="logo-192.png" alt="KSAMJG" />
         <span class="title">{{ title() }}</span>
         <span class="grow"></span>
         <div class="theme-sw" role="group" aria-label="Theme">
@@ -179,6 +182,11 @@ const NAV: NavItem[] = [
                   >{{ n.label }}</a
                 >
               }
+              @if (app.available()) {
+                <a (click)="app.install()" class="install-app"
+                  ><span class="mi">📲</span>Install app</a
+                >
+              }
               <a (click)="auth.logout()" class="out"><span class="mi">🚪</span>Logout</a>
             </div>
             <div class="more-theme" role="group" aria-label="Theme">
@@ -197,6 +205,7 @@ const NAV: NavItem[] = [
 export class Shell {
   auth = inject(Auth);
   alerts = inject(EnquiryAlerts);
+  app = inject(InstallApp);
   private _a = this.alerts.start();
   /** Daily automatic database backup (if the user switched it on, on this device). */
   private _b = inject(Backups).start();

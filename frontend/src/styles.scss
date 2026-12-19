@@ -980,7 +980,7 @@ form.card > label {
   top: 12%;
   width: 38%;
   height: 76%;
-  background: url(/logo.png) no-repeat;
+  background: url(/logo-192.png) no-repeat;
   background-size: 200% 100%;
   animation: bf-flap 0.3s ease-in-out infinite alternate;
 }
@@ -2455,4 +2455,10 @@ html[data-theme='dark'] .app-foot .v1 {
   border: 0;
   font-weight: 700;
   white-space: nowrap;
+}
+
+/* "Install app" button on the login page (only shown when the browser allows installing) */
+button.install-app {
+  display: block;
+  margin: 0.5rem auto 0;
 }

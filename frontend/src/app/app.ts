@@ -13,7 +13,7 @@ import { DocViewerHost } from './shared/doc-viewer';
     @if (blocking()) {
       <div class="page-loader" role="status" aria-live="polite" aria-label="Loading">
         <div class="pl-fly">
-          <img class="pl-logo" src="logo-transparent.png" alt="" width="84" height="84" />
+          <img class="pl-logo" src="logo-transparent-192.png" alt="" width="84" height="84" />
         </div>
         <small>Loading…</small>
       </div>

@@ -636,7 +636,7 @@ interface Dash {
         <p>{{ todayText }} · KSAMJG TECHNOLOGIES PRIVATE LIMITED</p>
       </div>
       <div class="orb" aria-hidden="true">
-        <span class="ring"></span><img src="/logo.png" alt="" />
+        <span class="ring"></span><img src="/logo-192.png" alt="" />
       </div>
     </div>
 

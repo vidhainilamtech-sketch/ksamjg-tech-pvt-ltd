@@ -40,7 +40,7 @@ export function textBlocks(text: string): { h: boolean; t: string }[] {
   template: `
     <header class="lg-top">
       <a routerLink="/" class="lg-brand"
-        ><img src="logo.png" alt="KSAMJG Technologies logo" width="40" height="40" /><span
+        ><img src="logo-192.png" alt="KSAMJG Technologies logo" width="40" height="40" /><span
           >KSAMJG <small>TECHNOLOGIES PRIVATE LIMITED</small></span
         ></a
       >
