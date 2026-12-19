@@ -10,9 +10,13 @@ export const DETAIL_TABS: {
   desc: string;
   icon: string;
   bg: string;
+  c1: string;
+  c2: string;
 }[] = [
   {
     path: 'stations',
+    c1: '#3b82f6',
+    c2: '#2563eb',
     label: 'Stations',
     perm: 'stations',
     desc: 'Names & codes',
@@ -21,6 +25,8 @@ export const DETAIL_TABS: {
   },
   {
     path: 'shifts',
+    c1: '#f59e0b',
+    c2: '#d97706',
     label: 'Shifts',
     perm: 'shifts',
     desc: 'A, B, C, G, DS',
@@ -29,6 +35,8 @@ export const DETAIL_TABS: {
   },
   {
     path: 'designations',
+    c1: '#ec4899',
+    c2: '#db2777',
     label: 'Designations',
     perm: 'employees',
     desc: 'HR, IT, Technician…',
@@ -37,6 +45,8 @@ export const DETAIL_TABS: {
   },
   {
     path: 'employees',
+    c1: '#10b981',
+    c2: '#059669',
     label: 'Employees',
     perm: 'employees',
     desc: 'Staff & documents',
@@ -45,6 +55,8 @@ export const DETAIL_TABS: {
   },
   {
     path: 'users',
+    c1: '#8b5cf6',
+    c2: '#7c3aed',
     label: 'Users',
     perm: 'users',
     desc: 'Login accounts',
@@ -53,6 +65,8 @@ export const DETAIL_TABS: {
   },
   {
     path: 'roles',
+    c1: '#0ea5e9',
+    c2: '#0284c7',
     label: 'Roles',
     perm: 'roles',
     desc: 'Access rights',
@@ -66,8 +80,8 @@ export const DETAIL_TABS: {
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
   template: ` <nav class="chips-nav" aria-label="Masters">
       @for (t of tabs(); track t.path) {
-        <a [routerLink]="t.path" routerLinkActive="on"
-          ><span class="ci" [style.background]="t.bg">{{ t.icon }}</span
+        <a [routerLink]="t.path" routerLinkActive="on" [style.--c1]="t.c1" [style.--c2]="t.c2"
+          ><span class="ci">{{ t.icon }}</span
           ><span
             >{{ t.label }}<small>{{ t.desc }}</small></span
           ></a

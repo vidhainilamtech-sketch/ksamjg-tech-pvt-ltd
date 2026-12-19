@@ -1759,6 +1759,8 @@ body {
   position: sticky;
   top: 0;
   float: right;
+  align-self: flex-end;
+  flex-shrink: 0;
   margin: -0.35rem -0.45rem -2rem 0;
   z-index: 3;
   width: 32px;
@@ -1821,6 +1823,8 @@ html[data-theme='dark'] .modal {
   flex: 0 0 auto !important;
   scroll-snap-align: start;
   display: inline-flex !important;
+  flex-direction: row !important;
+  text-align: left !important;
   align-items: center;
   gap: 0.4rem !important;
   padding: 0.3rem 0.75rem 0.3rem 0.3rem !important;
@@ -1839,6 +1843,7 @@ html[data-theme='dark'] .modal {
   display: none !important;
 }
 .chips-nav .ci {
+  background: linear-gradient(135deg, var(--c1, #6366f1), var(--c2, #8b5cf6));
   width: 26px !important;
   height: 26px !important;
   border-radius: 50% !important;
@@ -1848,10 +1853,10 @@ html[data-theme='dark'] .modal {
   flex-shrink: 0;
 }
 .chips-nav a.on {
-  background: var(--brand) !important;
-  border-color: var(--brand) !important;
+  background: linear-gradient(135deg, var(--c1, #6366f1), var(--c2, #8b5cf6)) !important;
+  border-color: transparent !important;
   color: #fff !important;
-  box-shadow: 0 6px 14px -8px var(--brand) !important;
+  box-shadow: 0 6px 14px -8px var(--c2, #6366f1) !important;
 }
 .chips-nav a.on .ci {
   background: #ffffff33 !important;
@@ -1861,4 +1866,96 @@ html[data-theme='dark'] .modal {
     margin: 0 -0.9rem 0.7rem !important;
     padding: 2px 0.9rem 8px !important;
   }
+}
+
+/* ---------- Compact filter bar: filters swipe sideways, actions stay in the right corner ---------- */
+.fbar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+}
+.fbar .fscroll {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px;
+  -webkit-overflow-scrolling: touch;
+}
+.fbar .fscroll::-webkit-scrollbar {
+  display: none;
+}
+.fbar .fscroll > * {
+  flex: 0 0 auto;
+}
+.fbar .fscroll .search {
+  width: 220px;
+  min-width: 0;
+}
+.fbar .fend {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 0.4rem;
+}
+@media (max-width: 640px) {
+  .fbar {
+    gap: 0.35rem;
+    margin-bottom: 0.6rem;
+  }
+  .fbar input,
+  .fbar select,
+  .fbar .btn,
+  .fbar .eye-tg {
+    min-height: 36px;
+    font-size: 0.82rem;
+    padding: 0.3rem 0.6rem;
+  }
+  .fbar .fscroll .search {
+    width: 150px;
+  }
+  .fbar .fscroll select {
+    max-width: 150px;
+  }
+  /* summary tiles: one compact swipe row */
+  .tiles {
+    display: flex;
+    overflow-x: auto;
+    gap: 0.45rem;
+    scrollbar-width: none;
+    padding: 2px 2px 4px;
+    margin-bottom: 0.7rem;
+  }
+  .tiles::-webkit-scrollbar {
+    display: none;
+  }
+  .tiles .tile {
+    flex: 0 0 auto;
+    padding: 0.45rem 0.85rem 0.45rem 1rem;
+    border-radius: 12px;
+  }
+  .tiles .tile small {
+    font-size: 0.7rem;
+    white-space: nowrap;
+  }
+  .tiles .tile b {
+    font-size: 1.05rem;
+  }
+}
+
+/* Phone tab bar: colourful, distinct icons */
+.tabbar a .ic.emo {
+  font-size: 1.25rem;
+  line-height: 1.5;
+  filter: saturate(0.55) opacity(0.75);
+  transition:
+    filter 0.15s,
+    transform 0.15s;
+}
+.tabbar a.active .ic.emo {
+  filter: none;
+  transform: translateY(-1px) scale(1.08);
 }

@@ -60,8 +60,8 @@ const ym = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).pa
           [max]="thisMonth"
         />
         <span class="muted legend"
-          ><span class="tick">✓</span> present · <span class="dash">–</span> not marked · click a
-          cell to mark</span
+          ><span class="tick">✓</span> present · <span class="tick hd">½</span> half day ·
+          <span class="tick ab">✗</span> absent · <span class="dash">–</span> not marked</span
         >
       </div>
 
@@ -110,15 +110,19 @@ const ym = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).pa
                       type="button"
                       [disabled]="d > reg()!.today"
                       (click)="openMark(r, d)"
-                      [attr.aria-label]="r.name + ' ' + d + (m ? ' present' : ' not marked')"
+                      [attr.aria-label]="
+                        r.name + ' ' + d + (m ? (m.absent ? ' absent' : ' present') : ' not marked')
+                      "
                       [title]="
-                        m
-                          ? 'Present' +
-                            (m.half_day ? ' (half day)' : '') +
-                            (m.station_name ? ' · ' + m.station_name : '') +
-                            (m.shift_type ? ' · Shift ' + m.shift_type : '') +
-                            (m.check_in ? ' · ' + hhmm(m.check_in) + '–' + hhmm(m.check_out) : '')
-                          : 'Mark present'
+                        m?.absent
+                          ? 'Absent'
+                          : m
+                            ? 'Present' +
+                              (m.half_day ? ' (half day)' : '') +
+                              (m.station_name ? ' · ' + m.station_name : '') +
+                              (m.shift_type ? ' · Shift ' + m.shift_type : '') +
+                              (m.check_in ? ' · ' + hhmm(m.check_in) + '–' + hhmm(m.check_out) : '')
+                            : 'Mark present'
                       "
                     >
                       @if (m) {
@@ -126,7 +130,8 @@ const ym = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).pa
                           class="tick"
                           [class.ds]="m.extra_amount > 0"
                           [class.hd]="m.half_day"
-                          >{{ m.half_day ? '½' : '✓' }}</span
+                          [class.ab]="m.absent"
+                          >{{ m.absent ? '✗' : m.half_day ? '½' : '✓' }}</span
                         >
                       } @else {
                         <span class="dash">–</span>
@@ -169,34 +174,35 @@ const ym = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).pa
         <button class="btn sm" [disabled]="page() >= pages()" (click)="go(pages())">»</button>
       </div>
     } @else {
-      <div class="filters">
-        <input
-          class="search"
-          placeholder="Search employee…"
-          [ngModel]="rq"
-          (ngModelChange)="searchRecords($event)"
-        />
-        <select
-          [ngModel]="rStation"
-          (ngModelChange)="rStation = $event; records.setFilter({ station_id: $event })"
-        >
-          <option value="">All stations</option>
-          @for (s of stations(); track s.id) {
-            <option [value]="s.id">{{ s.name }} ({{ s.code }})</option>
-          }
-        </select>
-        <select
-          [ngModel]="rShift"
-          (ngModelChange)="rShift = $event; records.setFilter({ shift_id: $event })"
-        >
-          <option value="">All shifts</option>
-          @for (s of shifts(); track s.id) {
-            <option [value]="s.id">{{ s.shift_type }} – {{ s.details }}</option>
-          }
-        </select>
-        <app-range (changed)="setRecRange($event)" />
-        <span class="grow"></span>
-        <app-export-menu (chosen)="exportRecords($event)" />
+      <div class="fbar">
+        <div class="fscroll">
+          <input
+            class="search"
+            placeholder="Search employee…"
+            [ngModel]="rq"
+            (ngModelChange)="searchRecords($event)"
+          />
+          <select
+            [ngModel]="rStation"
+            (ngModelChange)="rStation = $event; records.setFilter({ station_id: $event })"
+          >
+            <option value="">All stations</option>
+            @for (s of stations(); track s.id) {
+              <option [value]="s.id">{{ s.name }} ({{ s.code }})</option>
+            }
+          </select>
+          <select
+            [ngModel]="rShift"
+            (ngModelChange)="rShift = $event; records.setFilter({ shift_id: $event })"
+          >
+            <option value="">All shifts</option>
+            @for (s of shifts(); track s.id) {
+              <option [value]="s.id">{{ s.shift_type }} – {{ s.details }}</option>
+            }
+          </select>
+          <app-range (changed)="setRecRange($event)" />
+        </div>
+        <div class="fend"><app-export-menu (chosen)="exportRecords($event)" /></div>
       </div>
       <app-data-table
         [columns]="recCols"
@@ -239,105 +245,99 @@ const ym = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).pa
           >
             ✕
           </button>
-          <h3>{{ f.id ? 'Edit attendance' : 'Mark present' }}</h3>
+          <h3>{{ f.id ? 'Edit attendance' : 'Mark attendance' }}</h3>
           <p class="who-line">
             <b>{{ f.name }}</b> <span class="muted">· {{ f.emp_code }} · {{ dmy(f.date) }}</span>
           </p>
-          <div class="pr-row">
-            <label class="present-box" [class.on]="f.present">
-              <input type="checkbox" name="pr" [(ngModel)]="f.present" /><span
-                class="pb"
-                aria-hidden="true"
-                >✓</span
+          <div class="pr-row" role="radiogroup" aria-label="Attendance status">
+            @for (o of statusOpts; track o.v) {
+              <label class="present-box {{ o.v }}" [class.on]="f.status === o.v">
+                <input type="radio" name="status" [value]="o.v" [(ngModel)]="f.status" /><span
+                  class="pb"
+                  aria-hidden="true"
+                  >{{ o.icon }}</span
+                >
+                <span class="pt"
+                  ><b>{{ o.label }}</b
+                  ><small>{{ o.hint }}</small></span
+                ></label
               >
-              <span class="pt"><b>Present</b><small>Required</small></span></label
-            >
-            <label class="present-box hd" [class.on]="f.half_day" [class.off]="!f.present">
-              <input
-                type="checkbox"
-                name="hd"
-                [(ngModel)]="f.half_day"
-                [disabled]="!f.present"
-              /><span class="pb" aria-hidden="true">½</span>
-              <span class="pt"><b>Half day</b><small>½ day's pay</small></span></label
-            >
+            }
           </div>
-          <div class="row two">
-            <label class="grow"
-              >Station <small class="opt">optional</small
-              ><app-pick
-                name="st"
-                [(ngModel)]="f.station_id"
-                [options]="stationOpts()"
-                placeholder="Choose station"
-            /></label>
-            <label class="grow"
-              >Shift <small class="opt">optional</small
-              ><app-pick
-                name="sh"
-                [(ngModel)]="f.shift_id"
-                [options]="shiftOpts()"
-                placeholder="Choose shift"
-            /></label>
-          </div>
-          <div class="row two">
-            <label class="grow"
-              >Check in <small class="opt">optional</small
-              ><input name="ci" type="time" [(ngModel)]="f.check_in"
-            /></label>
-            <label class="grow"
-              >Check out <small class="opt">optional</small
-              ><input name="co" type="time" [(ngModel)]="f.check_out"
-            /></label>
-          </div>
-          @if (f.monthly) {
-            <label
-              >Salary<input
-                name="pds"
-                value="Monthly fixed salary (not per day)"
-                readonly
-                class="ro"
-                tabindex="-1"
-            /></label>
-          } @else {
-            <label
-              >Per day salary<input
-                name="pds"
-                [value]="inr(f.per_day_salary)"
-                readonly
-                class="ro"
-                tabindex="-1"
-            /></label>
-          }
-          @if (extraShift(f)) {
-            <label
-              >Extra amount (₹) – optional<input
-                name="xa"
-                type="number"
-                min="0"
-                step="1"
-                [(ngModel)]="f.extra_amount"
-                placeholder="e.g. 500"
-            /></label>
-            <div class="total">
-              Day's pay: {{ inr(f.per_day_salary * (f.half_day ? 0.5 : 1)) }} +
-              {{ inr(+f.extra_amount || 0) }} = <b>{{ inr(payFor(f)) }}</b>
+          @if (f.status !== 'absent') {
+            <div class="row two">
+              <label class="grow"
+                >Station <small class="opt">optional</small
+                ><app-pick
+                  name="st"
+                  [(ngModel)]="f.station_id"
+                  [options]="stationOpts()"
+                  placeholder="Choose station"
+              /></label>
+              <label class="grow"
+                >Shift <small class="opt">optional</small
+                ><app-pick
+                  name="sh"
+                  [(ngModel)]="f.shift_id"
+                  [options]="shiftOpts()"
+                  placeholder="Choose shift"
+              /></label>
             </div>
+            <div class="row two">
+              <label class="grow"
+                >Check in <small class="opt">optional</small
+                ><input name="ci" type="time" [(ngModel)]="f.check_in"
+              /></label>
+              <label class="grow"
+                >Check out <small class="opt">optional</small
+                ><input name="co" type="time" [(ngModel)]="f.check_out"
+              /></label>
+            </div>
+            @if (f.monthly) {
+              <label
+                >Salary<input
+                  name="pds"
+                  value="Monthly fixed salary (not per day)"
+                  readonly
+                  class="ro"
+                  tabindex="-1"
+              /></label>
+            } @else {
+              <label
+                >Per day salary<input
+                  name="pds"
+                  [value]="inr(f.per_day_salary)"
+                  readonly
+                  class="ro"
+                  tabindex="-1"
+              /></label>
+            }
+            @if (extraShift(f)) {
+              <label
+                >Extra amount (₹) – optional<input
+                  name="xa"
+                  type="number"
+                  min="0"
+                  step="1"
+                  [(ngModel)]="f.extra_amount"
+                  placeholder="e.g. 500"
+              /></label>
+              <div class="total">
+                Day's pay: {{ inr(f.per_day_salary * (f.status === 'half' ? 0.5 : 1)) }} +
+                {{ inr(+f.extra_amount || 0) }} = <b>{{ inr(payFor(f)) }}</b>
+              </div>
+            }
           }
           @if (err()) {
             <div class="alert err">{{ err() }}</div>
           }
           <div class="row end">
             @if (f.id) {
-              <button type="button" class="btn i-del danger" (click)="unmark(f)">
-                Remove (not present)
-              </button>
+              <button type="button" class="btn i-del danger" (click)="unmark(f)">Clear mark</button>
             }
             <span class="grow"></span>
             <button type="button" class="btn" (click)="mark.set(null)">Cancel</button>
-            <button class="btn primary" [disabled]="fm.invalid || saving() || !f.present">
-              Save
-            </button>
+            <button class="btn primary" [disabled]="fm.invalid || saving()">Save</button>
           </div>
         </form>
       </div>
@@ -414,7 +414,12 @@ export class AttendancePage {
       format: (r) => (r.extra_amount ? inr(r.extra_amount) : '—'),
     },
     { key: 'amount', label: 'Day Pay', align: 'right', format: () => MASK },
-    { key: 'status', label: 'Status', format: () => 'Present', cls: () => 'badge b-present' },
+    {
+      key: 'status',
+      label: 'Status',
+      format: (r) => (r.absent ? 'Absent' : r.half_day ? 'Half day' : 'Present'),
+      cls: (r) => 'badge ' + (r.absent ? 'b-absent' : r.half_day ? 'b-half' : 'b-present'),
+    },
     {
       key: 'paid',
       label: 'Salary',
@@ -493,8 +498,13 @@ export class AttendancePage {
     return true;
   } // extra amount allowed on any day
   /** Day's pay = per-day salary + optional extra (any shift). */
+  statusOpts = [
+    { v: 'present', icon: '✓', label: 'Present', hint: 'Full day' },
+    { v: 'half', icon: '½', label: 'Half day', hint: '½ pay' },
+    { v: 'absent', icon: '✗', label: 'Absent', hint: 'No pay' },
+  ];
   payFor(f: any) {
-    return f.per_day_salary * (f.half_day ? 0.5 : 1) + (+f.extra_amount || 0);
+    return f.per_day_salary * (f.status === 'half' ? 0.5 : 1) + (+f.extra_amount || 0);
   }
 
   openMark(r: RegRow, date: string) {
@@ -507,8 +517,7 @@ export class AttendancePage {
       name: r.name,
       emp_code: r.emp_code,
       date,
-      present: true,
-      half_day: !!m?.half_day,
+      status: m?.absent ? 'absent' : m?.half_day ? 'half' : 'present',
       station_id: m?.station_id ?? null,
       shift_id: m?.shift_id ?? null,
       check_in: hhmm(m?.check_in, ''),
@@ -526,8 +535,7 @@ export class AttendancePage {
       name: a.employee_name,
       emp_code: a.emp_code,
       date: a.date,
-      present: true,
-      half_day: !!a.half_day,
+      status: a.absent ? 'absent' : a.half_day ? 'half' : 'present',
       station_id: a.station_id,
       shift_id: a.shift_id,
       check_in: hhmm(a.check_in, ''),
@@ -550,7 +558,8 @@ export class AttendancePage {
         date: f.date,
         station_id: f.station_id ?? null,
         shift_id: f.shift_id ?? null,
-        half_day: !!f.half_day,
+        half_day: f.status === 'half',
+        absent: f.status === 'absent',
         check_in: f.check_in || null,
         check_out: f.check_out || null,
         extra_amount: this.extraShift(f) ? +f.extra_amount || 0 : 0,

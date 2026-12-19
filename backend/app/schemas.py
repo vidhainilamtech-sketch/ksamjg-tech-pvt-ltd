@@ -197,6 +197,7 @@ class AttendanceIn(BaseModel):
     station_id: int | None = None
     shift_id: int | None = None
     half_day: bool = False
+    absent: bool = False
     check_in: time | None = None
     check_out: time | None = None
     extra_amount: float = Field(0, ge=0, le=100000)
@@ -217,6 +218,7 @@ class AttendanceOut(BaseModel):
     shift_details: str = ""
     shift_extra_pay: bool = True
     half_day: bool = False
+    absent: bool = False
     check_in: time | None
     check_out: time | None
     per_day_salary: float

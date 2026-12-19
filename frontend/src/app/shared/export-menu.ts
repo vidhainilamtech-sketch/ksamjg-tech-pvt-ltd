@@ -10,9 +10,18 @@ import { ExportFormat } from './export';
     </button>
     @if (open()) {
       <div class="xm-list" role="menu">
+        @if (sheet()) {
+          <small class="xm-h">📋 Report</small>
+        }
         <button type="button" role="menuitem" (click)="pick('excel')">📊 Excel</button>
         <button type="button" role="menuitem" (click)="pick('pdf')">📄 PDF</button>
         <button type="button" role="menuitem" (click)="pick('word')">📝 Word</button>
+        @if (sheet()) {
+          <small class="xm-h">📅 Day-wise sheet</small>
+          <button type="button" role="menuitem" (click)="pickSheet('excel')">📊 Excel</button>
+          <button type="button" role="menuitem" (click)="pickSheet('pdf')">📄 PDF</button>
+          <button type="button" role="menuitem" (click)="pickSheet('word')">📝 Word</button>
+        }
       </div>
     }
   </div>`,
@@ -44,6 +53,18 @@ import { ExportFormat } from './export';
         cursor: pointer;
         font: inherit;
       }
+      .xm-h {
+        display: block;
+        padding: 0.45rem 0.7rem 0.2rem;
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .xm-h + button {
+        margin-top: 0;
+      }
       .xm-list button:hover {
         background: #eef2ff;
       }
@@ -53,10 +74,17 @@ import { ExportFormat } from './export';
 export class ExportMenu {
   label = input('⭳ Export ▾');
   chosen = output<ExportFormat>();
+  /** Also offer the day-wise sheet (Excel / PDF / Word) in the same menu. */
+  sheet = input(false);
+  sheetChosen = output<ExportFormat>();
   open = signal(false);
   pick(f: ExportFormat) {
     this.open.set(false);
     this.chosen.emit(f);
+  }
+  pickSheet(f: ExportFormat) {
+    this.open.set(false);
+    this.sheetChosen.emit(f);
   }
   onBlur(e: FocusEvent) {
     if (!(e.currentTarget as HTMLElement).contains(e.relatedTarget as Node)) this.open.set(false);

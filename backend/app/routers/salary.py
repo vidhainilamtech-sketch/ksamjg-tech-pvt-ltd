@@ -59,7 +59,8 @@ def generate(body: schemas.SalaryGenerate, user: User = Depends(require("salary"
     if (end - start).days > 120:
         raise HTTPException(400, "A salary period can be at most 120 days")
     rows = db.execute(select(Attendance.employee_id, func.count(), func.sum(Attendance.extra_amount), func.sum(Attendance.amount))
-                      .where(Attendance.date.between(start, end)).group_by(Attendance.employee_id)).all()
+                      .where(Attendance.date.between(start, end), Attendance.absent == False)  # noqa: E712
+                      .group_by(Attendance.employee_id)).all()
     data = {emp_id: (days, float(extra or 0), float(earned or 0)) for emp_id, days, extra, earned in rows}
     for e in db.scalars(select(Employee).where(Employee.salary_type == "monthly", Employee.status == "active")).all():
         data.setdefault(e.id, (0, 0.0, 0.0))

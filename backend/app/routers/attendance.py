@@ -18,7 +18,7 @@ def out(a: Attendance) -> dict:
             "date": a.date, "station_id": a.station_id, "station_name": a.station.name if a.station else "",
             "station_code": a.station.code if a.station else "",
             "shift_id": a.shift_id, "shift_type": a.shift.shift_type if a.shift else "", "shift_details": a.shift.details if a.shift else "",
-            "shift_extra_pay": True, "half_day": bool(a.half_day), "check_in": a.check_in, "check_out": a.check_out,
+            "shift_extra_pay": True, "half_day": bool(a.half_day), "absent": bool(a.absent), "check_in": a.check_in, "check_out": a.check_out,
             "per_day_salary": a.per_day_salary, "extra_amount": a.extra_amount, "amount": a.amount}
 
 
@@ -64,7 +64,8 @@ def register(month: str, q: str = "", sort: str = "name", order: str = "asc", pa
         "today": date.today().isoformat(),
         "items": [{"id": e.id, "emp_code": e.emp_code, "name": e.name, "designation_name": e.designation_name,
                    "per_day_salary": e.per_day_salary, "salary_type": e.salary_type,
-                   "status": e.status, "marks": marks[e.id], "present": len(marks[e.id])} for e in emps],
+                   "status": e.status, "marks": marks[e.id],
+                   "present": sum(1 for m in marks[e.id].values() if not m["absent"])} for e in emps],
         "total": total, "page": page, "page_size": page_size,
     }
 
@@ -118,12 +119,16 @@ def mark(body: schemas.AttendanceIn, user: User = Depends(require("attendance"))
         a = Attendance(employee_id=emp.id, date=body.date,
                        per_day_salary=emp.per_day_salary if emp.salary_type == "daily" else 0)
         db.add(a)
+    if body.absent:  # absent day: no station / shift / time / pay
+        station = shift = None
+        body.half_day, body.check_in, body.check_out, body.extra_amount = False, None, None, 0
     a.station_id, a.shift_id = (station.id if station else None), (shift.id if shift else None)
+    a.absent = body.absent
     a.half_day = body.half_day
     a.check_in, a.check_out = body.check_in, body.check_out  # check-out before check-in = overnight shift
     # Day's pay = per-day salary + extra (extra only allowed on shifts like DS that ask for it).
     a.extra_amount = round(body.extra_amount or 0, 2)  # extra allowed on every shift
-    a.amount = round(a.per_day_salary * (0.5 if a.half_day else 1) + a.extra_amount, 2)
+    a.amount = 0.0 if a.absent else round(a.per_day_salary * (0.5 if a.half_day else 1) + a.extra_amount, 2)
     a.marked_by = user.id
     db.commit()
     db.refresh(a)

@@ -165,6 +165,50 @@ interface Dash {
           transform: translateY(14px) scale(0.97);
         }
       }
+      .sec-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.4rem 0.8rem;
+        margin-bottom: 0.6rem;
+      }
+      .sec-row .sec {
+        margin: 0;
+      }
+      .mr {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+        overflow-x: auto;
+        scrollbar-width: none;
+        max-width: 100%;
+      }
+      .mr > * {
+        flex: 0 0 auto;
+      }
+      .mr input {
+        width: 140px;
+        min-height: 34px;
+        padding: 0.25rem 0.5rem;
+        font-size: 0.82rem;
+      }
+      .mchip {
+        border: 1px solid var(--line);
+        background: var(--card);
+        color: var(--text2);
+        border-radius: 999px;
+        padding: 0.3rem 0.75rem;
+        font: inherit;
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .mchip.on {
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        color: #fff;
+        border-color: transparent;
+      }
       .sec {
         margin: 0.2rem 0 0.6rem;
         font-size: 0.85rem;
@@ -674,7 +718,30 @@ interface Dash {
           }
         </div>
       }
-      <h4 class="sec">📆 {{ d.month_label }} · overall</h4>
+      <div class="sec-row">
+        <h4 class="sec">📆 {{ d.month_label }} · overall</h4>
+        <div class="mr">
+          <button type="button" class="mchip" [class.on]="!mCustom()" (click)="thisMonth()">
+            This month
+          </button>
+          <button type="button" class="mchip" [class.on]="mCustom()" (click)="mCustom.set(true)">
+            📅 Custom
+          </button>
+          @if (mCustom()) {
+            <input type="date" [(ngModel)]="mFrom" [max]="mTo" aria-label="From date" />
+            <span class="muted">–</span>
+            <input type="date" [(ngModel)]="mTo" [min]="mFrom" aria-label="To date" />
+            <button
+              type="button"
+              class="btn primary sm"
+              (click)="loadDash()"
+              [disabled]="!mFrom || !mTo"
+            >
+              🚀 Go
+            </button>
+          }
+        </div>
+      </div>
       <div class="kpis">
         <div class="kpi k1 rise">
           <div>
@@ -1054,8 +1121,21 @@ export class Dashboard {
         .subscribe((r) => this.total.set(r.days_present));
       return;
     }
-    this.api.get<Dash>('/reports/dashboard').subscribe((r) => this.d.set(r));
+    this.loadDash();
     this.loadTrend();
+  }
+
+  // Overview period: this month by default, or a custom From–To.
+  mCustom = signal(false);
+  mFrom = iso(new Date(new Date().getFullYear(), new Date().getMonth(), 1));
+  mTo = iso(new Date());
+  loadDash() {
+    const p = this.mCustom() ? { date_from: this.mFrom, date_to: this.mTo } : {};
+    this.api.get<Dash>('/reports/dashboard', p).subscribe((r) => this.d.set(r));
+  }
+  thisMonth() {
+    this.mCustom.set(false);
+    this.loadDash();
   }
 
   setRange(k: '7d' | '30d' | '1m' | '3m' | 'custom') {

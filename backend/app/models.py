@@ -123,6 +123,7 @@ class Attendance(Base):
     station_id: Mapped[int | None] = mapped_column(ForeignKey("stations.id"), nullable=True)  # optional
     shift_id: Mapped[int | None] = mapped_column(ForeignKey("shifts.id"), nullable=True)        # optional
     half_day: Mapped[bool] = mapped_column(Boolean, default=False)
+    absent: Mapped[bool] = mapped_column(Boolean, default=False)  # marked absent: counts 0 days, ₹0
     check_in: Mapped[time | None] = mapped_column(Time, nullable=True)
     check_out: Mapped[time | None] = mapped_column(Time, nullable=True)
     per_day_salary: Mapped[float] = mapped_column(Float)  # snapshot at marking time

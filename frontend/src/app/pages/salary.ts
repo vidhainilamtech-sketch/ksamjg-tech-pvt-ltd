@@ -47,22 +47,11 @@ const isoD = (d: Date) =>
             {{ busy() ? '⏳ Loading…' : '🚀 Go' }}
           </button>
         </div>
-        <div class="quick">
-          @for (qk of quick; track qk.k) {
-            <button type="button" class="qb" (click)="preset(qk.k)">{{ qk.l }}</button>
-          }
-        </div>
-      </div>
-      <div class="acts">
-        @if (loaded()) {
-          <span class="muted showing"
-            >📅 Showing <b>{{ label() }}</b></span
-          >
-        }
         <span class="grow"></span>
-        <button type="button" class="btn adv-btn" (click)="openAdv()">💵 Advances</button>
-        <app-export-menu label="📅 Day-wise sheet ▾" (chosen)="sheet($event)" />
-        <app-export-menu (chosen)="export($event)" />
+        <div class="tools">
+          <button type="button" class="btn adv-btn" (click)="openAdv()">💵 Advances</button>
+          <app-export-menu [sheet]="true" (chosen)="export($event)" (sheetChosen)="sheet($event)" />
+        </div>
       </div>
     </div>
     @if (msg()) {
@@ -315,6 +304,18 @@ const isoD = (d: Date) =>
         .row1 {
           gap: 0.5rem;
         }
+        .tools {
+          width: 100%;
+          justify-content: flex-end;
+        }
+        .tools .btn,
+        .tools ::ng-deep .xm > .btn {
+          padding: 0.4rem 0.7rem;
+          font-size: 0.8rem;
+        }
+        .go {
+          padding: 0.45rem 0.9rem !important;
+        }
       }
       .advline {
         display: flex;
@@ -375,9 +376,13 @@ const isoD = (d: Date) =>
       }
 
       .paybar {
+        padding: 0.9rem 1rem;
+      }
+      .tools {
         display: flex;
-        flex-direction: column;
-        gap: 0.9rem;
+        gap: 0.5rem;
+        align-items: flex-end;
+        margin-left: auto;
       }
       .row1 {
         display: flex;

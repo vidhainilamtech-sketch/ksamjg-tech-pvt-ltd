@@ -81,11 +81,22 @@ export class MyAttendance {
     {
       key: 'station_name',
       label: 'Station',
-      format: (r) => `${r.station_name} (${r.station_code})`,
+      format: (r) =>
+        r.station_name ? r.station_name + (r.station_code ? ` (${r.station_code})` : '') : '—',
     },
-    { key: 'shift_type', label: 'Shift', format: (r) => `${r.shift_type} – ${r.shift_details}` },
+    {
+      key: 'shift_type',
+      label: 'Shift',
+      format: (r) => (r.shift_type ? `${r.shift_type} – ${r.shift_details}` : '—'),
+    },
     { key: 'check_in', label: 'In', format: (r) => hhmm(r.check_in) },
     { key: 'check_out', label: 'Out', format: (r) => hhmm(r.check_out) },
+    {
+      key: 'absent',
+      label: 'Status',
+      format: (r) => (r.absent ? 'Absent' : r.half_day ? 'Half day' : 'Present'),
+      cls: (r) => 'badge ' + (r.absent ? 'b-absent' : r.half_day ? 'b-half' : 'b-present'),
+    },
   ];
   setRange(r: DateRange) {
     this.range.set(r);

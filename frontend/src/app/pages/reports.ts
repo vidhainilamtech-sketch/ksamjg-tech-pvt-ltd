@@ -46,36 +46,40 @@ type Tab = 'summary' | 'work' | 'employee';
         </button>
       }
     </nav>
-    <div class="filters">
-      <app-range (changed)="range.set($event); load()" />
-      @if (tab() === 'employee') {
-        <select
-          [ngModel]="empId()"
-          (ngModelChange)="empId.set($event); load()"
-          aria-label="Employee"
-        >
-          <option value="">All employees</option>
-          @for (e of employees(); track e.id) {
-            <option [value]="e.id">{{ e.name }}</option>
-          }
-        </select>
-      }
-      @if (tab() === 'summary') {
-        <button
-          type="button"
-          class="eye-tg"
-          (click)="show.set(!show())"
-          [attr.aria-pressed]="show()"
-          [title]="show() ? 'Hide amounts' : 'Show amounts'"
-        >
-          {{ show() ? '🙈 Hide ₹' : '👁 Show ₹' }}
-        </button>
-      }
-      <span class="grow"></span>
-      @if (tab() === 'summary') {
-        <app-export-menu label="📅 Day-wise sheet ▾" (chosen)="sheet($event)" />
-      }
-      <app-export-menu (chosen)="export($event)" />
+    <div class="fbar">
+      <div class="fscroll">
+        <app-range (changed)="range.set($event); load()" />
+        @if (tab() === 'employee') {
+          <select
+            [ngModel]="empId()"
+            (ngModelChange)="empId.set($event); load()"
+            aria-label="Employee"
+          >
+            <option value="">All employees</option>
+            @for (e of employees(); track e.id) {
+              <option [value]="e.id">{{ e.name }}</option>
+            }
+          </select>
+        }
+        @if (tab() === 'summary') {
+          <button
+            type="button"
+            class="eye-tg"
+            (click)="show.set(!show())"
+            [attr.aria-pressed]="show()"
+            [title]="show() ? 'Hide amounts' : 'Show amounts'"
+          >
+            {{ show() ? '🙈' : '👁' }} ₹
+          </button>
+        }
+      </div>
+      <div class="fend">
+        <app-export-menu
+          [sheet]="tab() === 'summary'"
+          (chosen)="export($event)"
+          (sheetChosen)="sheet($event)"
+        />
+      </div>
     </div>
     @if (note()) {
       <div class="alert err">{{ note() }}</div>

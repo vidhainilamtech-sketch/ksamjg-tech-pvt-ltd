@@ -94,19 +94,24 @@ const dmy = (s: string) => s.split('-').reverse().join('/');
         color: var(--brand);
         box-shadow: 0 1px 4px #0f172a22;
       }
+      .rp {
+        flex-wrap: nowrap;
+      }
       @media (max-width: 640px) {
         .rp {
-          width: 100%;
-        }
-        .seg {
-          width: 100%;
+          gap: 0.35rem;
         }
         .seg button {
-          flex: 1;
+          padding: 0.3rem 0.6rem;
+          font-size: 0.8rem;
         }
         .rp input,
         .rp select {
-          flex: 1 1 120px;
+          flex: 0 0 auto;
+          width: 132px;
+          min-height: 36px;
+          font-size: 0.82rem;
+          padding: 0.3rem 0.5rem;
         }
       }
     `,

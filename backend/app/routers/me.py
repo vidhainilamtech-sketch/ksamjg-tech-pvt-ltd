@@ -22,12 +22,12 @@ def _emp(user: User = Depends(get_current_user), db: Session = Depends(get_db)) 
 def _day(a: Attendance) -> dict:  # no money fields
     return {"id": a.id, "date": a.date, "station_name": a.station.name if a.station else "", "station_code": a.station.code if a.station else "",
             "shift_type": a.shift.shift_type if a.shift else "", "shift_details": a.shift.details if a.shift else "",
-            "half_day": bool(a.half_day), "check_in": a.check_in, "check_out": a.check_out}
+            "half_day": bool(a.half_day), "absent": bool(a.absent), "check_in": a.check_in, "check_out": a.check_out}
 
 
 @router.get("/summary")
 def summary(date_from: date, date_to: date, emp: Employee = Depends(_emp), db: Session = Depends(get_db)):
-    rng = Attendance.date.between(date_from, date_to)
+    rng = Attendance.date.between(date_from, date_to) & (Attendance.absent == False)  # noqa: E712
     days = db.scalar(select(func.count()).select_from(Attendance).where(Attendance.employee_id == emp.id, rng)) or 0
     by_station = db.execute(select(Station.name, func.count()).join(Attendance, Attendance.station_id == Station.id)
                             .where(Attendance.employee_id == emp.id, rng).group_by(Station.name).order_by(func.count().desc())).all()

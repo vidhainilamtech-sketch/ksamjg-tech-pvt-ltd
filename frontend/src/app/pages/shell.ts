@@ -9,6 +9,8 @@ interface NavItem {
   path: string;
   label: string;
   icon: string;
+  /** colourful icon for the phone tab bar */
+  emoji: string;
   perms: Perm[];
   short?: string;
   self?: boolean;
@@ -18,26 +20,35 @@ interface NavItem {
 /** perms: any of them grants the page. self: also open to field-staff logins linked to an employee.
  *  staffOnly: only for field-staff logins (who cannot use the full page). */
 const NAV: NavItem[] = [
-  { path: '/dashboard', short: 'Home', label: 'Dashboard', icon: '▦', perms: [] },
-  { path: '/attendance', label: 'Attendance', icon: '✓', perms: ['attendance'] },
+  { path: '/dashboard', short: 'Home', label: 'Dashboard', icon: '▦', emoji: '🏠', perms: [] },
+  { path: '/attendance', label: 'Attendance', icon: '✓', emoji: '📅', perms: ['attendance'] },
   {
     path: '/my-attendance',
     short: 'My Days',
     label: 'My Attendance',
     icon: '✓',
+    emoji: '📅',
     perms: [],
     staffOnly: true,
   },
-  { path: '/work-done', short: 'Work', label: 'Work Done', icon: '✎', perms: ['worklog'] },
+  {
+    path: '/work-done',
+    short: 'Work',
+    label: 'Work Done',
+    icon: '✎',
+    emoji: '🛠️',
+    perms: ['worklog'],
+  },
   {
     path: '/details',
     label: 'Masters',
     icon: '☰',
+    emoji: '🗂️',
     perms: ['stations', 'shifts', 'employees', 'users', 'roles'],
   },
-  { path: '/salary', label: 'Payroll', icon: '₹', perms: ['salary'] },
-  { path: '/reports', label: 'Reports', icon: '▤', perms: ['reports', 'worklog'] },
-  { path: '/profile', short: 'Account', label: 'My Account', icon: '◉', perms: [] },
+  { path: '/salary', label: 'Payroll', icon: '₹', emoji: '💰', perms: ['salary'] },
+  { path: '/reports', label: 'Reports', icon: '▤', emoji: '📊', perms: ['reports', 'worklog'] },
+  { path: '/profile', short: 'Account', label: 'My Account', icon: '◉', emoji: '👤', perms: [] },
 ];
 
 @Component({
@@ -116,11 +127,11 @@ const NAV: NavItem[] = [
       <nav class="tabbar">
         @for (n of tabs(); track n.path) {
           <a [routerLink]="n.path" routerLinkActive="active"
-            ><span class="ic">{{ n.icon }}</span
+            ><span class="ic emo">{{ n.emoji }}</span
             >{{ n.short || n.label }}</a
           >
         }
-        <a (click)="menu.set(true)"><span class="ic">☰</span>More</a>
+        <a (click)="menu.set(true)"><span class="ic emo">🧩</span>More</a>
       </nav>
     </main>
   </div>`,

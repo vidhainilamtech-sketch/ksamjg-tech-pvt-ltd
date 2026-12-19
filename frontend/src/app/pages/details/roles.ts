@@ -72,7 +72,7 @@ import { Auth, errMsg } from '../../core/auth';
                       <input
                         type="checkbox"
                         [checked]="r.is_super || r.permissions.includes(p.key)"
-                        [disabled]="r.is_super || busy() === r.id"
+                        [disabled]="r.is_super || busy() === r.id || (mine(r) && p.key === 'roles')"
                         (change)="flip(r, p.key, $any($event.target).checked)"
                         [attr.aria-label]="r.name + ' – ' + p.label"
                       /><span>✓</span></label
@@ -83,12 +83,17 @@ import { Auth, errMsg } from '../../core/auth';
                   <label
                     class="tick vo"
                     [class.on]="r.read_only"
-                    title="View only – can see, cannot change"
+                    [class.lock]="mine(r)"
+                    [title]="
+                      mine(r)
+                        ? 'This is your own role – it cannot be made view-only'
+                        : 'View only – can see, cannot change'
+                    "
                   >
                     <input
                       type="checkbox"
                       [checked]="r.read_only"
-                      [disabled]="r.is_super || busy() === r.id"
+                      [disabled]="r.is_super || busy() === r.id || mine(r)"
                       (change)="flipRo(r, $any($event.target).checked)"
                       [attr.aria-label]="r.name + ' – view only'"
                     /><span>👁</span></label
@@ -181,8 +186,13 @@ import { Auth, errMsg } from '../../core/auth';
           /></label>
           <label>Description<input name="d" [(ngModel)]="f.description" maxlength="255" /></label>
           <label class="chk"
-            ><input type="checkbox" name="ro" [(ngModel)]="f.read_only" /> 👁 View only – can see
-            everything ticked, cannot add / edit / hide</label
+            ><input
+              type="checkbox"
+              name="ro"
+              [(ngModel)]="f.read_only"
+              [disabled]="f.id && f.id === auth.user()?.role_id"
+            />
+            👁 View only – can see everything ticked, cannot add / edit / hide</label
           >
           <fieldset class="pset">
             <legend>Permissions</legend>
@@ -364,6 +374,10 @@ import { Auth, errMsg } from '../../core/auth';
         outline: 2px solid var(--brand);
         outline-offset: 2px;
       }
+      .tick.lock {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
       .tick input:disabled + span {
         cursor: default;
         opacity: 0.75;
@@ -524,6 +538,10 @@ export class Roles {
           this.load();
         },
       });
+  }
+  /** The signed-in user's own role: can't be made view-only (that would lock them out). */
+  mine(r: Role) {
+    return r.id === this.auth.user()?.role_id;
   }
   toggle(key: Perm, on: boolean) {
     this.form.update((f) => ({

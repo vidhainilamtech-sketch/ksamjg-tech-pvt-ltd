@@ -70,6 +70,9 @@ def upgrade_schema():
                 SELECT id, employee_id, printf('%04d-%02d-01', year, month), date(printf('%04d-%02d-01', year, month), '+1 month', '-1 day'),
                 year, month, days_present, extra_total, earned, allowances, deductions, net_pay, status, generated_at FROM salaries_old"""))
             con.execute(text("DROP TABLE salaries_old"))
+        # v2.11: attendance can be marked Absent.
+        if "attendance" in tables and "absent" not in cols("attendance"):
+            con.execute(text("ALTER TABLE attendance ADD COLUMN absent BOOLEAN NOT NULL DEFAULT 0"))
         # v2.10: employee ID number + notes; temporary passwords must be changed at first login.
         if "employees" in tables and "id_no" not in cols("employees"):
             con.execute(text("ALTER TABLE employees ADD COLUMN id_no VARCHAR(40) NOT NULL DEFAULT ''"))

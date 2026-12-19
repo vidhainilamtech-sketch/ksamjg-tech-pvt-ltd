@@ -107,6 +107,7 @@ export interface Attendance {
   shift_details: string;
   shift_extra_pay: boolean;
   half_day?: boolean;
+  absent?: boolean;
   check_in: string | null;
   check_out: string | null;
   per_day_salary: number;

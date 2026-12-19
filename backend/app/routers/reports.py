@@ -14,26 +14,33 @@ router = APIRouter(prefix="/api/reports")
 
 
 @router.get("/dashboard")
-def dashboard(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def dashboard(date_from: date | None = None, date_to: date | None = None,
+              user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     today = date.today()
+    here = Attendance.absent == False  # noqa: E712  present (or half day) only
     active = db.scalar(select(func.count()).select_from(Employee).where(Employee.status == "active")) or 0
-    present = db.scalar(select(func.count()).select_from(Attendance).where(Attendance.date == today)) or 0
+    present = db.scalar(select(func.count()).select_from(Attendance).where(Attendance.date == today, here)) or 0
     by_station = db.execute(select(Station.name, func.count()).join(Attendance, Attendance.station_id == Station.id)
-                            .where(Attendance.date == today).group_by(Station.name)
+                            .where(Attendance.date == today, here).group_by(Station.name)
                             .order_by(func.count().desc()).limit(8)).all()
     by_shift = db.execute(select(Shift.shift_type, Shift.details, func.count()).join(Attendance, Attendance.shift_id == Shift.id)
-                          .where(Attendance.date == today).group_by(Shift.shift_type, Shift.details)
+                          .where(Attendance.date == today, here).group_by(Shift.shift_type, Shift.details)
                           .order_by(Shift.shift_type)).all()
-    m1 = today.replace(day=1)
-    in_month = Attendance.date.between(m1, today)
+    m1, m2 = date_from or today.replace(day=1), date_to or today
+    if m2 < m1:
+        m1, m2 = m2, m1
+    custom = bool(date_from or date_to)
+    in_month = (Attendance.date.between(m1, m2)) & here
     month_marks = db.scalar(select(func.count()).select_from(Attendance).where(in_month)) or 0
     month_people = db.scalar(select(func.count(func.distinct(Attendance.employee_id))).where(in_month)) or 0
     month_station = db.execute(select(Station.name, func.count()).join(Attendance, Attendance.station_id == Station.id)
                                .where(in_month).group_by(Station.name).order_by(func.count().desc()).limit(8)).all()
-    month_work = db.scalar(select(func.count()).select_from(WorkLog).where(WorkLog.date.between(m1, today))) or 0
+    month_work = db.scalar(select(func.count()).select_from(WorkLog).where(WorkLog.date.between(m1, m2))) or 0
     return {
-        "month_label": today.strftime("%B %Y"), "month_marks": month_marks, "month_people": month_people,
-        "month_days": (today - m1).days + 1, "month_work": month_work,
+        "month_label": f"{m1:%d %b %Y} – {m2:%d %b %Y}" if custom else today.strftime("%B %Y"),
+        "month_from": m1.isoformat(), "month_to": m2.isoformat(),
+        "month_marks": month_marks, "month_people": month_people,
+        "month_days": (m2 - m1).days + 1, "month_work": month_work,
         "month_by_station": [{"name": n, "count": c} for n, c in month_station],
         "active_employees": active, "present_today": present, "not_marked": max(active - present, 0),
         "stations": db.scalar(select(func.count()).select_from(Station).where(Station.is_active)) or 0,
@@ -49,7 +56,7 @@ def trend(date_from: date, date_to: date, user: User = Depends(get_current_user)
     if date_to < date_from:
         date_from, date_to = date_to, date_from
     date_from = max(date_from, date_to - timedelta(days=366))
-    counts = dict(db.execute(select(Attendance.date, func.count()).where(Attendance.date.between(date_from, date_to))
+    counts = dict(db.execute(select(Attendance.date, func.count()).where(Attendance.date.between(date_from, date_to), Attendance.absent == False)  # noqa: E712
                              .group_by(Attendance.date)).all())
     days = (date_to - date_from).days + 1
     return [{"date": (date_from + timedelta(days=i)).isoformat(), "present": counts.get(date_from + timedelta(days=i), 0)}
@@ -85,7 +92,7 @@ def _monthly(db: Session, start: date, end: date):
     counts: dict[int, dict] = {}
     for emp_id, st, n, amt, extra in db.execute(
             select(Attendance.employee_id, Shift.shift_type, func.count(), func.sum(Attendance.amount), func.sum(Attendance.extra_amount))
-            .outerjoin(Shift, Attendance.shift_id == Shift.id).where(Attendance.date.between(start, end))
+            .outerjoin(Shift, Attendance.shift_id == Shift.id).where(Attendance.date.between(start, end), Attendance.absent == False)  # noqa: E712
             .group_by(Attendance.employee_id, Shift.shift_type)).all():
         c = counts.setdefault(emp_id, {"days": 0, "earned": 0.0, "extra": 0.0})
         if st:
@@ -171,10 +178,10 @@ def month_sheet(year: int | None = None, month: int | None = Query(None, ge=1, l
     dates = [start + timedelta(days=i) for i in range((end - start).days + 1)]
     today = date.today()
     present: dict[int, dict[int, str]] = {}
-    for emp_id, d, st, hd in db.execute(select(Attendance.employee_id, Attendance.date, Shift.shift_type, Attendance.half_day)
+    for emp_id, d, st, hd, ab in db.execute(select(Attendance.employee_id, Attendance.date, Shift.shift_type, Attendance.half_day, Attendance.absent)
                                     .outerjoin(Shift, Attendance.shift_id == Shift.id)
                                     .where(Attendance.date.between(start, end))).all():
-        present.setdefault(emp_id, {})[d] = "HD" if hd else "P"
+        present.setdefault(emp_id, {})[d] = "AB" if ab else ("HD" if hd else "P")
     _, monthly = _monthly(db, start, end)
     by_code = {r["emp_code"]: r for r in monthly}
     rows = []

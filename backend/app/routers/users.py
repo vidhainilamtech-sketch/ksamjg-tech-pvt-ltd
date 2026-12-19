@@ -171,6 +171,9 @@ def update_role(rid: int, body: schemas.RoleIn, user: User = Depends(require("ro
         raise HTTPException(400, "The Super Admin role cannot be changed")
     if db.scalar(select(Role).where(func.lower(Role.name) == body.name.lower(), Role.id != rid)):
         raise HTTPException(400, "A role with this name already exists")
+    if r.id == user.role_id and (body.read_only or not {"roles"} <= set(_clean_perms(body.permissions))):
+        # Changing your own role to view-only (or dropping Roles access) would lock you out of undoing it.
+        raise HTTPException(400, "You can't make your own role view-only or remove its Roles access")
     r.name, r.description, r.permissions, r.read_only = body.name, body.description, _clean_perms(body.permissions), body.read_only
     db.commit()
     db.refresh(r)
