@@ -1,3 +1,4 @@
+import { HeightVar } from '../../shared/height-var';
 import { Component, computed, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Auth } from '../../core/auth';
@@ -97,8 +98,8 @@ export const DETAIL_TABS: {
 
 @Component({
   selector: 'app-details',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
-  template: ` <nav class="chips-nav" aria-label="Masters">
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, HeightVar],
+  template: ` <nav class="chips-nav" heightVar="--chips-h" aria-label="Masters">
       @for (t of tabs(); track t.path) {
         <a [routerLink]="t.path" routerLinkActive="on" [style.--c1]="t.c1" [style.--c2]="t.c2"
           ><span class="ci">{{ t.icon }}</span

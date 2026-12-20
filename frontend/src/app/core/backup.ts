@@ -63,9 +63,7 @@ export class Backups {
   private toast = inject(Toast);
 
   /** This browser can save into a chosen folder (Chrome / Edge on a computer). */
-  readonly canUseFolder =
-    typeof (window as any).showDirectoryPicker === 'function' &&
-    !/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  readonly canUseFolder = typeof (window as any).showDirectoryPicker === 'function';
   readonly daily = signal(false);
   readonly folder = signal('');
   /** Last daily backup taken on this device (yyyy-mm-dd). */

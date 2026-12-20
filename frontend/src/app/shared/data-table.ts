@@ -18,13 +18,15 @@ export interface Column {
   align?: 'right' | 'center';
   /** false → hidden in the phone card view (keep cards short). */
   mobile?: boolean;
+  /** Phone card text, when it should differ from the table cell. */
+  card?: (row: any) => string;
 }
 
 /** Presentational table: parent owns data + query state and reloads from the server on change. */
 @Component({
   selector: 'app-data-table',
   imports: [NgTemplateOutlet],
-  template: ` <div class="table-wrap" [class.cards]="cards()">
+  template: ` <div class="table-wrap" [class.cards]="cards()" [class.stick1]="stickyFirst()">
       <table>
         <thead>
           <tr>
@@ -59,9 +61,16 @@ export interface Column {
                   [attr.data-label]="c.label"
                   [class.m-hide]="c.mobile === false"
                 >
-                  <span [class]="c.cls ? c.cls(r) : ''">{{
-                    c.format ? c.format(r) : r[c.key]
-                  }}</span>
+                  @if (c.card) {
+                    <span class="dt-full">{{ c.format ? c.format(r) : r[c.key] }}</span><span
+                      class="dt-card"
+                      >{{ c.card(r) }}</span
+                    >
+                  } @else {
+                    <span [class]="c.cls ? c.cls(r) : ''">{{
+                      c.format ? c.format(r) : r[c.key]
+                    }}</span>
+                  }
                 </td>
               }
               <td class="act" [class.no-acts]="!actions">
@@ -136,6 +145,8 @@ export class DataTable {
   cards = input(true);
   /** Phone cards: show only the first column + icons; the eye button opens the rest. */
   expand = input(true);
+  /** Desktop/tablet: first column stays put on sideways scroll, header stays on top. */
+  stickyFirst = input(false);
   opened = signal(-1);
 
   pageChange = output<number>();

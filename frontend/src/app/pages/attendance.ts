@@ -38,35 +38,55 @@ const ym = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).pa
   selector: 'app-attendance',
   imports: [FormsModule, DataTable, ExportMenu, RangePicker, Pick],
   styleUrl: './attendance.scss',
-  template: ` <div class="head">
-      <h2>Attendance</h2>
-      <nav class="tabs">
-        <a [class.on]="tab() === 'register'" (click)="tab.set('register')">Register</a>
-        <a [class.on]="tab() === 'records'" (click)="openRecords()">Records</a>
-      </nav>
+  template: ` <div class="topline" [class.one]="tab() === 'register'">
+      <div
+        class="tl-scroll"
+        #tl
+        (scroll)="tlEnd.set(tl.scrollLeft + tl.clientWidth >= tl.scrollWidth - 4)"
+      >
+        <div class="head">
+          <h2>Attendance</h2>
+          <nav class="tabs">
+            <a [class.on]="tab() === 'register'" (click)="tab.set('register')">Register</a>
+            <a [class.on]="tab() === 'records'" (click)="openRecords()">Records</a>
+          </nav>
+        </div>
+        @if (tab() === 'register') {
+          <div class="filters">
+            <input
+              class="search"
+              placeholder="Search employee name or code…"
+              [ngModel]="q"
+              (ngModelChange)="search($event)"
+            />
+            <input
+              type="month"
+              [ngModel]="month()"
+              (ngModelChange)="setMonth($event)"
+              [max]="thisMonth"
+            />
+            <span class="muted legend"
+              ><span class="tick">✓</span> present · <span class="tick hd">½</span> half day ·
+              <span class="tick ab">✗</span> absent · <span class="hday">H</span> holiday (tap a
+              date) · <span class="dash">–</span> not marked</span
+            >
+          </div>
+        }
+      </div>
+      @if (tab() === 'register') {
+        <button
+          type="button"
+          class="tl-more"
+          [class.gone]="tlEnd()"
+          aria-label="Scroll right"
+          (click)="tl.scrollBy({ left: 220, behavior: 'smooth' })"
+        >
+          →
+        </button>
+      }
     </div>
 
     @if (tab() === 'register') {
-      <div class="filters">
-        <input
-          class="search"
-          placeholder="Search employee name or code…"
-          [ngModel]="q"
-          (ngModelChange)="search($event)"
-        />
-        <input
-          type="month"
-          [ngModel]="month()"
-          (ngModelChange)="setMonth($event)"
-          [max]="thisMonth"
-        />
-        <span class="muted legend"
-          ><span class="tick">✓</span> present · <span class="tick hd">½</span> half day ·
-          <span class="tick ab">✗</span> absent · <span class="hday">H</span> holiday (tap a date) ·
-          <span class="dash">–</span> not marked</span
-        >
-      </div>
-
       <div class="reg-wrap">
         <table class="reg">
           <thead>
@@ -84,7 +104,7 @@ const ym = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).pa
                 }}</span>
               </th>
               <th class="tot">Days</th>
-              @for (d of reg()?.days ?? []; track d) {
+              @for (d of days(); track d) {
                 <th
                   class="day"
                   [class.today]="d === reg()?.today"
@@ -109,7 +129,7 @@ const ym = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).pa
                 <td class="tot">
                   <b>{{ r.present }}</b>
                 </td>
-                @for (d of reg()!.days; track d) {
+                @for (d of days(); track d) {
                   @let m = r.marks[d];
                   <td
                     class="cell"
@@ -169,7 +189,7 @@ const ym = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).pa
       </div>
       <div class="pager">
         <span class="muted">{{ from() }}–{{ to() }} of {{ reg()?.total ?? 0 }} employees</span>
-        <label class="muted"
+        <label class="muted rows"
           >Rows
           <select
             [ngModel]="pageSize()"
@@ -304,20 +324,24 @@ const ym = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).pa
             <div class="row two">
               <label class="grow"
                 >Station <small class="opt">optional</small
-                ><app-pick
-                  name="st"
-                  [(ngModel)]="f.station_id"
-                  [options]="stationOpts()"
-                  placeholder="Choose station"
-              /></label>
+                ><select name="st" [(ngModel)]="f.station_id">
+                  <option [ngValue]="null">Choose station</option>
+                  @for (o of stationOpts(); track o.value) {
+                    <option [ngValue]="o.value">
+                      {{ o.label }}{{ o.sub ? ' (' + o.sub + ')' : '' }}
+                    </option>
+                  }
+                </select></label
+              >
               <label class="grow"
                 >Shift <small class="opt">optional</small
-                ><app-pick
-                  name="sh"
-                  [(ngModel)]="f.shift_id"
-                  [options]="shiftOpts()"
-                  placeholder="Choose shift"
-              /></label>
+                ><select name="sh" [(ngModel)]="f.shift_id">
+                  <option [ngValue]="null">Choose shift</option>
+                  @for (o of shiftOpts(); track o.value) {
+                    <option [ngValue]="o.value">{{ o.label }}</option>
+                  }
+                </select></label
+              >
             </div>
             <div class="row two">
               <label class="grow"
@@ -420,7 +444,8 @@ export class AttendancePage {
       key: 'employee_name',
       label: 'Employee',
       sortable: true,
-      format: (r) => `${r.employee_name} · ${dmy(r.date)}`,
+      format: (r) => r.employee_name,
+      card: (r) => `${r.employee_name} · ${dmy(r.date)}`,
     },
     { key: 'date', label: 'Date', sortable: true, format: (r) => dmy(r.date) },
     { key: 'designation_name', label: 'Designation', format: (r) => r.designation_name || '—' },
@@ -467,6 +492,18 @@ export class AttendancePage {
     this.api.get<Shift[]>('/shifts/options').subscribe((s) => this.shifts.set(s));
   }
 
+  /** Day columns in calendar order: 1, 2, 3 … (server sends newest first). */
+  days = computed(() => [...(this.reg()?.days ?? [])].reverse());
+  /** One-line bar scrolled to its end → hide the → button. */
+  tlEnd = signal(false);
+  /** Open the sheet with today's column in view (earlier days to its left). */
+  private scrollToToday() {
+    const wrap = document.querySelector('.reg-wrap') as HTMLElement | null;
+    const th = wrap?.querySelector('th.today') as HTMLElement | null;
+    if (wrap && th)
+      wrap.scrollLeft = Math.max(0, th.offsetLeft + th.offsetWidth - wrap.clientWidth + 24);
+  }
+
   load() {
     this.loading.set(true);
     this.api
@@ -482,6 +519,7 @@ export class AttendancePage {
         next: (r) => {
           this.reg.set(r);
           this.loading.set(false);
+          setTimeout(() => this.scrollToToday());
         },
         error: () => this.loading.set(false),
       });

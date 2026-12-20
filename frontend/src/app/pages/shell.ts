@@ -1,3 +1,4 @@
+import { HeightVar } from '../shared/height-var';
 import { Component, computed, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -57,7 +58,7 @@ const NAV: NavItem[] = [
 
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, HeightVar],
   template: ` <div class="shell" [class.open]="menu()" [class.ro]="auth.readOnly()">
     <aside>
       <div class="brand">
@@ -90,7 +91,7 @@ const NAV: NavItem[] = [
     </aside>
     <div class="backdrop" (click)="menu.set(false)"></div>
     <main>
-      <header>
+      <header heightVar="--hdr-h">
         <button class="icon-btn burger" (click)="menu.set(!menu())" aria-label="Menu">☰</button>
         <img class="m-logo" src="logo-192.png" alt="KSAMJG" />
         <span class="title">{{ title() }}</span>

@@ -49,8 +49,8 @@ import { Backups, BackupRow } from '../core/backup';
         </div>
         @if (bk.canUseFolder) {
           <p class="muted">
-            Pick a folder on this computer once. Every day, the first time you open the app, that
-            day’s file is saved there by itself.
+            Pick a folder once. Every day, the first time you open the app, that day’s file is saved
+            there by itself.
           </p>
           <div class="bk-folder">
             @if (bk.folder()) {

@@ -1,3 +1,4 @@
+import { HeightVar } from '../shared/height-var';
 import { of } from 'rxjs';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -16,10 +17,10 @@ const isoD = (d: Date) =>
 
 @Component({
   selector: 'app-salary',
-  imports: [DataTable, FormsModule, ExportMenu, Pick],
+  imports: [DataTable, FormsModule, ExportMenu, Pick, HeightVar],
   template: ` <div class="head"><h2>Salary</h2></div>
 
-    <div class="card paybar fbar">
+    <div class="card paybar fbar" heightVar="--paybar-h">
       <div class="fscroll">
         <label class="dl"
           ><span>From</span
@@ -39,7 +40,7 @@ const isoD = (d: Date) =>
             [min]="dFrom()"
             aria-label="To date"
         /></label>
-        <span class="days-pill">{{ draftDays() }} days</span>
+        <span class="days-pill">{{ rangeLabel() }}</span>
         <button
           type="button"
           class="btn primary go"
@@ -662,6 +663,22 @@ export class SalaryPage {
     () => Math.round((Date.parse(this.dTo()) - Date.parse(this.dFrom())) / 864e5) + 1,
   );
   loaded = signal(false);
+  /** Opens on the current month (e.g. December 2026), showing saved salary rows – no recalculation until Go. */
+  constructor() {
+    this.loaded.set(true);
+    this.list.setFilter({ date_from: this.from(), date_to: this.to() });
+    this.loadSummary();
+  }
+  /** "December 2026" when the chosen dates are one whole month, else "31 days". */
+  rangeLabel = computed(() => {
+    const f = this.dFrom(),
+      t = this.dTo();
+    const d = new Date(f + 'T00:00');
+    const end = new Date(d.getFullYear(), d.getMonth() + 1, 0);
+    if (f.endsWith('-01') && t === isoD(end))
+      return d.toLocaleString('en-IN', { month: 'long', year: 'numeric' });
+    return `${this.draftDays()} days`;
+  });
   setDates(f: string, t: string) {
     this.dFrom.set(f);
     this.dTo.set(t);

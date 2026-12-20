@@ -32,6 +32,7 @@ const MAX_MB = 5;
       <button class="btn i-add primary" (click)="open()">Add Employee</button>
     </div>
     <app-data-table
+      [stickyFirst]="true"
       [expand]="false"
       [columns]="cols"
       [rows]="list.rows()"

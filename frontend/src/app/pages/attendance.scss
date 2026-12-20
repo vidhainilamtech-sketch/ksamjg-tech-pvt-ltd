@@ -482,3 +482,93 @@ html[data-theme='dark'] th.day.hol,
 html[data-theme='dark'] td.cell.hol {
   background: #334155 !important;
 }
+
+/* Register: tabs + search + month + legend on ONE line; swipe sideways on small screens */
+.topline.one {
+  position: relative;
+  margin-bottom: 0.6rem;
+}
+.topline.one .tl-scroll {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  white-space: nowrap;
+  padding-right: 2.2rem;
+}
+.topline.one .head,
+.topline.one .filters {
+  flex-wrap: nowrap;
+  margin: 0;
+  flex: none;
+}
+.topline.one .filters input.search {
+  min-width: 210px;
+}
+.tl-more {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--brand);
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
+  cursor: pointer;
+}
+@media (min-width: 1200px) {
+  .tl-more {
+    display: none;
+  }
+}
+/* Sheet fits the screen: no page scroll, the sheet itself scrolls (scrollbars hidden) */
+.topline.one ~ .reg-wrap {
+  max-height: calc(100dvh - 285px);
+}
+@media (max-width: 1024px) {
+  .topline.one ~ .reg-wrap {
+    max-height: calc(100dvh - 350px);
+  }
+}
+@media (max-width: 640px) {
+  .topline.one ~ .reg-wrap {
+    max-height: calc(100dvh - 312px);
+  }
+}
+.topline.one ~ .reg-wrap .cell button {
+  height: 34px;
+}
+.topline.one ~ .reg-wrap .reg td.name {
+  padding-top: 0.3rem;
+  padding-bottom: 0.3rem;
+}
+
+/* → button: gentle nudge so it is noticed; hidden once the row is scrolled to the end */
+.tl-more {
+  animation: tl-nudge 1.4s ease-in-out infinite;
+}
+.tl-more.gone {
+  display: none;
+}
+@keyframes tl-nudge {
+  0%,
+  60%,
+  100% {
+    transform: translateY(-50%) translateX(0);
+  }
+  30% {
+    transform: translateY(-50%) translateX(4px);
+  }
+}
+.topline.one .tl-scroll {
+  padding-right: 3rem;
+}
+.topline.one .tl-scroll::after {
+  content: '';
+  flex: 0 0 1.5rem;
+}

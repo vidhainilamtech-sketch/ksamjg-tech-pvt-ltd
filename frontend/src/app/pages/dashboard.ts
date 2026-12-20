@@ -858,7 +858,25 @@ interface Dash {
           <h3>
             <span class="dot" style="background:#10b981"></span>Attendance · {{ d.month_label }}
           </h3>
-          <p class="muted sub">Change the period with This month / 📅 Custom above.</p>
+          <div class="custom">
+            <input type="date" [(ngModel)]="mFrom" [max]="mTo" aria-label="Attendance from date" />
+            <span>to</span>
+            <input
+              type="date"
+              [(ngModel)]="mTo"
+              [min]="mFrom"
+              [max]="today"
+              aria-label="Attendance to date"
+            />
+            <button
+              type="button"
+              class="btn primary sm"
+              (click)="mCustom.set(true); loadDash()"
+              [disabled]="!mFrom || !mTo"
+            >
+              Go
+            </button>
+          </div>
           <div class="donut-wrap">
             <svg
               class="donut"
