@@ -229,3 +229,167 @@ Full steps, folder layout and rollback: **`deploy/README.md`**. In short:
 - Every popup uses the shared `.modal` + close (✕) styles in `styles.scss`.
 - Windows: don't round-trip source files through PowerShell `Get-Content/Set-Content` (breaks ₹ and emoji).
 - The service worker never caches `/api`; bump `CACHE` in `public/ksamjg-sw.js` if caching rules change.
+
+---
+
+## 9. API list
+
+All URLs start with `/api`. "Perm" = permission the role needs (`require(...)`, any one of the listed).
+Read-only roles may call GETs only. `—` = public (no login), `login` = any logged-in user.
+Interactive docs while running locally: **http://127.0.0.1:8000/docs**.
+
+### Health & auth (`routers/users.py`, `main.py`)
+| Method | URL | Perm | Purpose |
+|---|---|---|---|
+| GET | /health | — | `{"status":"ok"}` – used after every deploy |
+| POST | /auth/login | — | form `username`, `password` → JWT. Locked for a while after repeated failures (per user + IP) |
+| GET | /auth/me | login | current user, role, permissions |
+| POST | /auth/change-password | login | change own password (clears `must_change_password`) |
+| GET | /permissions | login | list of all permission names (for the Roles screen) |
+
+### Users & roles (`routers/users.py`)
+| Method | URL | Perm | Purpose |
+|---|---|---|---|
+| GET | /users | users | paged list (q, sort, order, page, page_size) |
+| POST | /users | users | create login (temp password, optional employee link) |
+| PUT | /users/{id} | users | edit / reset password / activate-deactivate |
+| GET | /users/employee-options | users | employees for the "link to employee" dropdown |
+| GET | /roles | roles, users | list roles (Super Admin hidden from non-super) |
+| POST | /roles | roles | create role (permissions, read_only) |
+| PUT | /roles/{id} | roles | edit role |
+| DELETE | /roles/{id} | roles | delete role (only if no user uses it) |
+
+### Masters (`routers/masters.py`)
+| Method | URL | Perm | Purpose |
+|---|---|---|---|
+| GET | /stations | stations | paged list |
+| GET | /stations/options | attendance, stations, reports | dropdown list |
+| POST | /stations | stations | add (name required, code optional & unique) |
+| POST | /stations/bulk | stations | add many at once |
+| PUT / DELETE | /stations/{id} | stations | edit / delete (non-super: hide) |
+| GET | /shifts, /shifts/options | shifts (+attendance, reports for options) | list / dropdown |
+| POST / PUT / DELETE | /shifts, /shifts/{id} | shifts | add / edit / delete |
+| GET | /designations, /designations/options | employees (+attendance, reports for options) | list / dropdown |
+| POST / PUT / DELETE | /designations, /designations/{id} | employees | add / edit / delete |
+
+### Employees (`routers/employees.py`)
+| Method | URL | Perm | Purpose |
+|---|---|---|---|
+| GET | /employees | employees | paged list (q, status, sort) – money hidden without `salary` |
+| POST | /employees | employees | create (code generated) |
+| PUT | /employees/{id} | employees | edit |
+| DELETE | /employees/{id} | employees | delete (non-super: set inactive) |
+| POST | /employees/{id}/documents/{kind} | employees | upload Aadhaar / ID-card photo (`kind` = aadhaar / idcard) |
+| GET | /employees/{id}/documents/{kind} | employees | view photo |
+| DELETE | /employees/{id}/documents/{kind} | employees | remove photo |
+
+### Attendance & holidays (`routers/attendance.py`, `routers/extra.py`)
+| Method | URL | Perm | Purpose |
+|---|---|---|---|
+| GET | /attendance/register?month=YYYY-MM | attendance | employees × days grid for the Register |
+| GET | /attendance | attendance, reports | records list, newest first (filters: q, station, employee, shift, dates) |
+| POST | /attendance | attendance | mark / update one day (present, half day, absent, station, shift, times, extra) |
+| DELETE | /attendance/{id} | attendance | clear a day |
+| GET | /attendance/employees | attendance | employees for marking |
+| GET | /holidays?date_from&date_to | attendance, reports, salary | holiday list |
+| POST | /holidays | attendance | set holiday (display only) |
+| DELETE | /holidays/{date} | attendance | remove holiday |
+
+### Payroll & advances (`routers/salary.py`)
+| Method | URL | Perm | Purpose |
+|---|---|---|---|
+| GET | /salary | salary | payroll rows for a From/To period |
+| POST | /salary/generate | salary | calculate salary for the period (keeps manual allowances / deductions / earned) |
+| PUT | /salary/{id} | salary | edit earned, allowances, deductions, paid / unpaid |
+| DELETE | /salary/{id} | salary | delete a payroll row |
+| GET / POST | /salary/advances | salary | list / add advance |
+| DELETE | /salary/advances/{id} | salary | delete an advance not yet recovered |
+
+### Work done (`routers/worklog.py`)
+| Method | URL | Perm | Purpose |
+|---|---|---|---|
+| GET | /worklog | worklog (staff: own) | list with filters |
+| POST / PUT / DELETE | /worklog, /worklog/{id} | worklog | add / edit / delete |
+| GET | /worklog/options | worklog | stations & employees for dropdowns |
+
+### Reports (`routers/reports.py`)
+| Method | URL | Perm | Purpose |
+|---|---|---|---|
+| GET | /reports/dashboard | login | KPI cards and attendance donut for a range |
+| GET | /reports/trend | login | daily chart data |
+| GET | /reports/monthly-attendance | reports | per-employee totals (month or custom range) |
+| GET | /reports/monthly-attendance.csv | reports | CSV of the above |
+| GET | /reports/salary.csv | salary | payroll CSV |
+| GET | /reports/month-sheet | reports, salary | day-wise sheet used for Excel / PDF / Word exports |
+
+### Staff self-service (`routers/me.py`) – never returns money
+| Method | URL | Perm | Purpose |
+|---|---|---|---|
+| GET | /me/summary | login (linked employee) | days worked in a range |
+| GET | /me/attendance | login | own attendance |
+| GET | /me/profile | login | own profile |
+| GET | /me/documents/{kind} | login | own ID photos |
+
+### Website, enquiries, Terms & FAQ (`routers/extra.py`, `routers/pages.py`)
+| Method | URL | Perm | Purpose |
+|---|---|---|---|
+| GET | /site | — | contact details and social links for the public site |
+| PUT | /site | users | save them |
+| POST | /enquiries | — | public enquiry form (max 5 per hour per IP) |
+| GET | /enquiries | users | history, newest first |
+| POST | /enquiries/{id}/read | users | mark read |
+| DELETE | /enquiries/{id} | users | delete |
+| GET | /enquiries/alerts | login (admins/viewers) | unread count for the bell (polled; skipped by the loader) |
+| POST | /enquiries/seen | login | mark all as seen |
+| GET | /pages/{slug} | — | Terms (`terms`) or FAQ (`faq`) content |
+| PUT | /pages/{slug} | users | save Terms / FAQ |
+
+### Backup (`routers/backup.py`)
+| Method | URL | Perm | Purpose |
+|---|---|---|---|
+| GET | /backup/sql?kind=manual\|daily | backup | full `.sql` dump download (logged in `backup_logs`) |
+| GET | /backup/status | backup | last backups (who, when) |
+
+## 10. Key functions (where to look)
+
+**Backend**
+- `auth.py` – `hash_password`, `verify_password`, `create_token`, `get_current_user`, `require(*perms)`
+  (permission check + read-only block).
+- `routers/users.py` – `login` (with lockout `_locked`), `_guard_super` (nobody but Super Admin touches the Super Admin).
+- `routers/attendance.py` – `mark` (amount = per-day snapshot, ½ on half day, + extra), `register`, `with_paid` (marks days already paid).
+- `routers/salary.py` – `generate` (daily = sum of day amounts, monthly = `reports.fixed_pay`), `apply_advances`, `paid_till`, `paid_days`.
+- `routers/reports.py` – `_period` (month / custom range), `_monthly`, `fixed_pay`, `month_sheet`.
+- `routers/extra.py` – `_throttle` (enquiry spam limit), `_site` settings.
+- `backup_dump.py` – `dump_sql(db)`; `nightly_backup.py` – server job.
+- `pagination.py` – shared paging and sorting.
+
+**Frontend**
+- `core/api.ts` – all HTTP calls, `download()` for files.
+- `core/auth.ts` – `Auth` service (token, user, `can(perm)`, `readOnly`), guards, the 3 interceptors.
+- `core/backup.ts` – download now, choose folder, daily auto-save.
+- `core/install.ts` – install prompt / iPhone help.
+- `shared/data-table.ts` – table with paging, sort, cards on phones, `stickyFirst`.
+- `shared/report-exports.ts` / `export.ts` – CSV, Excel, PDF, Word with logo and footer.
+- `shared/height-var.ts` – keeps sticky headers below the top bar.
+- `pages/attendance.ts` – Register, Records, mark popup; `pages/salary.ts` – Payroll; `pages/dashboard.ts` – charts.
+
+## 11. Troubleshooting
+
+| Problem | Cause | Fix |
+|---|---|---|
+| Blank page, console says *MIME type "text/html"* for `main-….js` / `styles-….css` | only `index.html` was uploaded, or old and new builds mixed | upload the **whole** `dist/frontend/browser` folder again; hard refresh (Ctrl+Shift+R) |
+| Old screens after a deploy | browser / service-worker cache | hard refresh; if needed bump `CACHE` in `public/ksamjg-sw.js` and redeploy |
+| "Server not reachable" / every call fails | API stopped | server: `systemctl status ksamjg-api`, `journalctl -u ksamjg-api -n 100`; local: restart the backend window |
+| API won't start: database error | PostgreSQL down or wrong `DATABASE_URL` | `systemctl status postgresql`; check `backend/.env`; test with `psql -U ksamjg -h 127.0.0.1 ksamjg` |
+| Login says too many attempts | lockout after repeated wrong passwords | wait ~15 minutes, or restart the API (lockout is in memory) |
+| User forgot password | — | Masters → Users → edit → set a temp password (forced change at next login) |
+| 403 on save | role is read-only or lacks the permission | Masters → Roles → tick the permission (Super Admin / Administrator) |
+| Salary column shows `***00` | masked by design | eye icon; or the role lacks `salary` |
+| Payroll total looks wrong | per-day rate changed after days were marked (each day keeps its own rate) | `python -m tools.recalc_month <from> <to>` (dry run) then `--apply`, then recalculate payroll |
+| Backend changes not picked up locally | `--reload` stuck on Windows | Ctrl+C and start again |
+| `python` not found (Windows) | not on PATH | use `py` or `.venv/Scripts/python` |
+| E2E fails with `spawn UNKNOWN` | Windows App Control blocks Playwright's bundled Chromium | allow it, or run Playwright with installed Chrome (`channel: 'chrome'`) |
+| ₹ / emoji turned into `â‚¹` in a file | file round-tripped through PowerShell | restore from git; edit with the editor or tools that keep UTF-8 |
+| Backup "Choose folder" missing | browser has no folder access (Safari, Firefox, some phones) | use "Download now"; Chrome/Edge on desktop support daily folder save |
+| Port 4200 / 8000 already in use | an old dev server is still running | close that window or end the process, then start again |
+| Need to undo a bad release | — | see `DEPLOYMENT_KSAMJG.md` → Rollback |
