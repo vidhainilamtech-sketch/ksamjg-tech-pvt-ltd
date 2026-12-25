@@ -3,6 +3,7 @@ import { DatePipe, DOCUMENT } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Meta, Title } from '@angular/platform-browser';
 import { Api } from '../core/api';
+import { setCanonical } from '../shared/canonical';
 
 export interface FaqItem {
   q: string;
@@ -16,7 +17,6 @@ export interface SitePageData {
   updated_by: string;
 }
 
-const SITE = 'https://ksamjg.vidhainilam.com';
 
 /** Plain text → blocks: "## " lines are headings, blank lines start a new paragraph. */
 export function textBlocks(text: string): { h: boolean; t: string }[] {
@@ -305,14 +305,9 @@ export class LegalPage implements OnInit, OnDestroy {
         ? 'Answers about KSAMJG TECHNOLOGIES PRIVATE LIMITED, an independent Dindigul company for CCTV, AFC, PIDS and telecom systems, and about its website and staff system provider VidhaiNilam.'
         : 'Terms & Conditions for the KSAMJG TECHNOLOGIES PRIVATE LIMITED website. Website, staff management system and web address provided by VidhaiNilam, a separate technology service provider.',
     });
-    this.canonical(`${SITE}/${k}`);
+    setCanonical(this.doc, `/${k}`);
     this.ld?.remove();
     this.ld = undefined;
-  }
-
-  private canonical(href: string) {
-    const l = this.doc.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-    if (l) l.href = href;
   }
 
   /** FAQPage structured data so search engines can show the questions directly. */
@@ -335,6 +330,6 @@ export class LegalPage implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.ld?.remove();
-    this.canonical(`${SITE}/`);
+    setCanonical(this.doc, '/');
   }
 }

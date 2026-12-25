@@ -1,10 +1,11 @@
-import { Component, HostListener, OnInit, inject, signal } from '@angular/core';
+import { Component, DOCUMENT, HostListener, OnInit, inject, signal } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Auth, errMsg } from '../core/auth';
 import { Api } from '../core/api';
 import { SOCIAL, SOCIAL_KEYS, SiteInfo, SocialIcon, socialHref } from '../shared/social';
 import { Reveal } from '../shared/reveal';
+import { setCanonical } from '../shared/canonical';
 
 const ICON: Record<string, string> = {
   cctv: 'M3 7l13-3 2 6-13 3zM6 12l1 4h4M11 16v4M5 20h8',
@@ -128,6 +129,7 @@ export class Home implements OnInit {
   }
 
   private meta = inject(Meta);
+  private doc = inject(DOCUMENT);
   private route = inject(ActivatedRoute);
   scrolled = signal(false);
   menu = signal(false);
@@ -224,6 +226,7 @@ export class Home implements OnInit {
   ];
 
   ngOnInit() {
+    setCanonical(this.doc, '/');
     const frag = this.route.snapshot.fragment;
     if (frag) setTimeout(() => this.go(frag), 400);
     this.api.get<SiteInfo>('/site').subscribe({ next: (r) => this.site.set(r), error: () => {} });
